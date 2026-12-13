@@ -1,22 +1,88 @@
-import { useEffect, useRef } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
-import { CampusScene } from '../components/CampusScene'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { NexusLogo } from '../components/Identity'
 import { club } from '../content'
-import { useMedia, useReducedMotion } from '../hooks'
+import { useMedia, usePageVisible, useReducedMotion } from '../hooks'
+
+const AtomScene = lazy(() => import('../components/AtomScene'))
+
+class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch() { this.props.onError() }
+  render() { return this.state.failed ? null : this.props.children }
+}
+
+function canRenderScene() {
+  try {
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+    return Boolean(context)
+  } catch {
+    return false
+  }
+}
+
+function OrbitalGuides() {
+  return (
+    <svg className="orbital-guides" viewBox="0 0 680 680" fill="none" aria-hidden="true">
+      <defs><radialGradient id="orbit-light"><stop stopColor="var(--accent-strong)" stopOpacity=".22" /><stop offset="1" stopColor="var(--indigo)" stopOpacity="0" /></radialGradient></defs>
+      <circle cx="340" cy="340" r="284" fill="url(#orbit-light)" />
+      <g stroke="var(--accent)" strokeOpacity=".24">
+        <circle cx="340" cy="340" r="261" strokeDasharray="2 7" />
+        <circle cx="340" cy="340" r="227" strokeOpacity=".15" />
+        <circle cx="340" cy="340" r="281" strokeOpacity=".15" />
+        <path d="M340 47v45m0 497v45M47 340h45m497 0h45M141 141l19 19m360 360 19 19m0-398-19 19M160 520l-19 19" />
+        <path d="M106 194a274 274 0 0 1 135-110m279 61a274 274 0 0 1 89 113M568 489a274 274 0 0 1-124 102" strokeOpacity=".42" />
+        <ellipse cx="340" cy="340" rx="312" ry="100" transform="rotate(-23 340 340)" strokeOpacity=".25" />
+      </g>
+      <g fill="var(--silver)">
+        <circle cx="541" cy="175" r="2.7" /><circle cx="162" cy="530" r="2.2" opacity=".64" />
+        <circle cx="81" cy="329" r="1.8" opacity=".68" /><circle cx="583" cy="435" r="2.4" opacity=".7" />
+      </g>
+      <g transform="translate(583 136) rotate(-27)" stroke="var(--accent)" opacity=".6" strokeWidth="1">
+        <path d="M-9 0h18m-13-4h8v8H-4zm-17-3h10v6h-10zm32 0h10v6H11zm-29 0v6m3-6v6m29-6v6m3-6v6M0-4v-6" />
+      </g>
+    </svg>
+  )
+}
 
 export function Hero() {
   const stage = useRef<HTMLDivElement>(null)
   const copy = useRef<HTMLDivElement>(null)
-  const visual = useRef<HTMLElement>(null)
+  const visual = useRef<HTMLDivElement>(null)
   const continuation = useRef<HTMLDivElement>(null)
   const scrollCue = useRef<HTMLAnchorElement>(null)
   const progress = useRef(0)
+  const pointer = useRef({ x: 0, y: 0 })
+  const [webgl, setWebgl] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [nearby, setNearby] = useState(true)
   const reduced = useReducedMotion()
   const compact = useMedia('(max-width: 760px)')
+  const visible = usePageVisible()
+
+  const onReady = useCallback(() => setReady(true), [])
+  const onSceneError = useCallback(() => { setReady(false); setWebgl(false) }, [])
 
   useEffect(() => {
-    if (reduced) return
+    if (reduced) { setReady(false); return }
+    const timer = window.setTimeout(() => setWebgl(canRenderScene()), 75)
+    return () => clearTimeout(timer)
+  }, [reduced])
+
+  useEffect(() => {
+    const element = stage.current
+    if (!element) return
+    const io = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { threshold: .02 })
+    io.observe(element)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!ready || reduced) return
     const element = stage.current
     if (!element) return
     let disposed = false
@@ -36,24 +102,30 @@ export function Hero() {
         })
         timeline.to(copy.current, { autoAlpha: 0, y: -82, duration: .32 }, 0)
           .to(scrollCue.current, { autoAlpha: 0, duration: .18 }, 0)
-          .to('.campus-caption', { autoAlpha: 0, duration: .16 }, .1)
-          .to(visual.current, { xPercent: compact ? 0 : -35, yPercent: compact ? -48 : -5, duration: .55 }, .16)
+          .to(visual.current, { xPercent: compact ? 0 : -39, yPercent: compact ? -64 : -5, duration: .55 }, .16)
           .to(visual.current, { opacity: .30, duration: .38 }, .62)
           .fromTo(continuation.current, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: .21 }, .72)
           .to({}, { duration: .07 })
       }, element)
       cleanup = () => handle.revert()
-    }).catch(() => {
-      // Keep the unpinned campus visible if scroll animation modules cannot load.
-      cleanup?.()
-      progress.current = 0
-    })
+    }).catch(onSceneError)
     return () => { disposed = true; cleanup?.(); progress.current = 0 }
-  }, [compact, reduced])
+  }, [compact, onSceneError, ready, reduced])
+
+  useEffect(() => {
+    const element = visual.current
+    if (!element || !webgl) return
+    element.addEventListener('webglcontextlost', onSceneError, true)
+    return () => element.removeEventListener('webglcontextlost', onSceneError, true)
+  }, [onSceneError, webgl])
 
   return (
     <section className="hero" id="home" aria-labelledby="hero-title" tabIndex={-1}>
-      <div className="hero-stage" ref={stage}>
+      <div className="hero-stage" ref={stage} onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse' || !ready || reduced) return
+        const bounds = event.currentTarget.getBoundingClientRect()
+        pointer.current = { x: (event.clientX - bounds.left) / bounds.width - .5, y: (event.clientY - bounds.top) / bounds.height - .5 }
+      }} onPointerLeave={() => { pointer.current = { x: 0, y: 0 } }}>
         <div className="hero-inner container">
           <div className="hero-copy" ref={copy}>
             <h1 id="hero-title"><NexusLogo /></h1>
@@ -64,10 +136,15 @@ export function Hero() {
               <a className="button button--outline" href={club.recruitingUrl ?? '#contact'}>Join the club <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
           </div>
-          <figure className="hero-visual" ref={visual}>
-            <CampusScene progress={progress} />
-            <figcaption className="campus-caption"><Plus size={12} aria-hidden="true" />Manipal University Jaipur</figcaption>
-          </figure>
+          <div className="hero-visual" role="img" aria-label="Three silver-blue electron orbits surrounding a luminous nucleus">
+            <div className="atom-scene" ref={visual}>
+              <OrbitalGuides />
+              <img className={'atom-fallback' + (ready && !reduced ? ' atom-fallback--hidden' : '')} src="/images/atom.webp" width="700" height="700" alt="" fetchPriority="high" />
+              <div className={'hero-canvas' + (ready ? ' hero-canvas--ready' : '')}>
+                {webgl && !reduced && <SceneBoundary onError={onSceneError}><Suspense fallback={null}><AtomScene progress={progress} pointer={pointer} compact={compact} active={visible && nearby} onReady={onReady} /></Suspense></SceneBoundary>}
+              </div>
+            </div>
+          </div>
           <a ref={scrollCue} className="scroll-cue" href="#about"><span><ArrowDown size={15} aria-hidden="true" /></span>Scroll to explore</a>
         </div>
         <div ref={continuation} className="hero-continuation"><p>The universe is our laboratory.</p></div>
