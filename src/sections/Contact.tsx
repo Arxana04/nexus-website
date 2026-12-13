@@ -26,16 +26,16 @@ function SignalDiagram() {
   return (
     <div className="signal-diagram" aria-hidden="true">
       <svg viewBox="0 0 340 210" fill="none">
-        <defs><radialGradient id="signal-glow"><stop stopColor="#7546a7" stopOpacity=".34" /><stop offset="1" stopColor="#7546a7" stopOpacity="0" /></radialGradient></defs>
+        <defs><radialGradient id="signal-glow"><stop stopColor="var(--accent-strong)" stopOpacity=".34" /><stop offset="1" stopColor="var(--accent-strong)" stopOpacity="0" /></radialGradient></defs>
         <circle cx="140" cy="105" r="105" fill="url(#signal-glow)" />
-        <g stroke="#bba0e0" strokeOpacity=".3">
+        <g stroke="var(--accent)" strokeOpacity=".3">
           <circle cx="140" cy="105" r="92" strokeDasharray="2 4" /><circle cx="140" cy="105" r="74" /><circle cx="140" cy="105" r="52" /><circle cx="140" cy="105" r="29" />
           <path d="M140 3v204m-104-102h209M68 33l144 144m0-144L68 177" strokeOpacity=".15" />
           <path d="M171 61 223 36h81m-95 110 24 19h71" />
         </g>
-        <g className="signal-pulse" stroke="#ba90e8"><circle cx="140" cy="105" r="52" /></g>
-        <g fill="#bda2e6"><circle cx="171" cy="61" r="2.3" /><circle cx="209" cy="146" r="2.1" /><circle cx="64" cy="86" r="1.7" opacity=".6" /><circle cx="230" cy="128" r="1.8" opacity=".5" /></g>
-        <path d="M100 87a44 44 0 0 1 51-24m47 49a59 59 0 0 1-51 51" stroke="#b99af1" strokeOpacity=".66" />
+        <g className="signal-pulse" stroke="var(--accent-strong)"><circle cx="140" cy="105" r="52" /></g>
+        <g fill="var(--silver)"><circle cx="171" cy="61" r="2.3" /><circle cx="209" cy="146" r="2.1" /><circle cx="64" cy="86" r="1.7" opacity=".6" /><circle cx="230" cy="128" r="1.8" opacity=".5" /></g>
+        <path d="M100 87a44 44 0 0 1 51-24m47 49a59 59 0 0 1-51 51" stroke="var(--accent)" strokeOpacity=".66" />
       </svg>
       <Radio className="signal-icon" size={25} />
       <span>01001110</span>

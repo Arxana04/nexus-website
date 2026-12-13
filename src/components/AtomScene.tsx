@@ -5,8 +5,8 @@ import { Environment, Lightformer } from '@react-three/drei'
 import { Curve, Group, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, TubeGeometry, Vector3 } from 'three'
 
 const angles = [-.12, Math.PI / 3 - .12, -Math.PI / 3 - .12]
-const ringColors = ['#c38cff', '#d0a4ff', '#bc82ff']
-const shades = ['#e1b8ff', '#efd7ff', '#d5a4ff']
+const ringColors = ['#9cb4ed', '#c4d1e5', '#839de4']
+const shades = ['#bfd4fa', '#e0ebfb', '#a9c0f2']
 const TAU = Math.PI * 2
 
 class Ellipse extends Curve<Vector3> {
@@ -82,7 +82,7 @@ function Atom({ progress, pointer, compact, onReady }: SceneProps) {
 
     nucleus.current?.scale.setScalar(.62 + expand * .07 + Math.sin(time * 1.12) * .015)
     if (nucleusMaterial.current) {
-      nucleusMaterial.current.emissiveIntensity = .53 + expand * 3.1
+      nucleusMaterial.current.emissiveIntensity = .36 + expand * 3.1
       nucleusMaterial.current.roughness = .24 + expand * .27
     }
     if (!emitted.current) {
@@ -94,20 +94,20 @@ function Atom({ progress, pointer, compact, onReady }: SceneProps) {
   return (
     <>
       <Environment resolution={compact ? 128 : 256} frames={1} environmentIntensity={.93}>
-        <color attach="background" args={['#10091c']} />
-        <Lightformer form="rect" intensity={7} color="#f5ebff" position={[-3, 5, 5]} rotation={[.1, -.17, -.52]} scale={[7, 2, 1]} />
-        <Lightformer form="rect" intensity={4.3} color="#c89bff" position={[4, -3, 3]} rotation={[0, -.55, .6]} scale={[2, 6, 1]} />
-        <Lightformer form="rect" intensity={5} color="#e2c4ff" position={[-5, -3, .5]} rotation={[0, Math.PI / 2, .5]} scale={[4, 1.3, 1]} />
-        <Lightformer form="rect" intensity={3.8} color="#d0a8ff" position={[1, 1, -5]} rotation={[0, Math.PI, .6]} scale={[5, 2.5, 1]} />
+        <color attach="background" args={['#0a1223']} />
+        <Lightformer form="rect" intensity={7} color="#f3f7ff" position={[-3, 5, 5]} rotation={[.1, -.17, -.52]} scale={[7, 2, 1]} />
+        <Lightformer form="rect" intensity={4.3} color="#99b7ff" position={[4, -3, 3]} rotation={[0, -.55, .6]} scale={[2, 6, 1]} />
+        <Lightformer form="rect" intensity={5} color="#dce9fc" position={[-5, -3, .5]} rotation={[0, Math.PI / 2, .5]} scale={[4, 1.3, 1]} />
+        <Lightformer form="rect" intensity={3.8} color="#aebdff" position={[1, 1, -5]} rotation={[0, Math.PI, .6]} scale={[5, 2.5, 1]} />
       </Environment>
-      <ambientLight color="#ba9ee5" intensity={.55} />
-      <directionalLight color="#ead8ff" position={[-4, 4, 4]} intensity={2.3} />
-      <pointLight color="#bd82ff" position={[4, -2, 1]} intensity={20} distance={12} />
+      <ambientLight color="#a8bcdf" intensity={.55} />
+      <directionalLight color="#e6efff" position={[-4, 4, 4]} intensity={2.3} />
+      <pointLight color="#90b2ff" position={[4, -2, 1]} intensity={20} distance={12} />
       <group ref={model}>
         {angles.map((angle, index) => (
           <group key={angle} ref={(value) => { rings.current[index] = value }}>
             <mesh geometry={ringGeometry}>
-              <meshPhysicalMaterial ref={(value) => { metal.current[index] = value }} color={ringColors[index]} metalness={.66} roughness={.30} clearcoat={.46} clearcoatRoughness={.25} emissive="#9d48f4" emissiveIntensity={.48} transparent />
+              <meshPhysicalMaterial ref={(value) => { metal.current[index] = value }} color={ringColors[index]} metalness={.72} roughness={.28} clearcoat={.46} clearcoatRoughness={.25} emissive="#4d68db" emissiveIntensity={.36} transparent />
             </mesh>
             <mesh geometry={guideGeometry}><meshBasicMaterial ref={(value) => { guide.current[index] = value }} color={shades[index]} transparent depthWrite={false} /></mesh>
             <mesh ref={(value) => { bodies.current[index] = value }}>
@@ -118,7 +118,7 @@ function Atom({ progress, pointer, compact, onReady }: SceneProps) {
         ))}
         <mesh ref={nucleus}>
           <sphereGeometry args={[1, compact ? 32 : 64, compact ? 24 : 48]} />
-          <meshPhysicalMaterial ref={nucleusMaterial} color="#d1a2ff" metalness={.57} roughness={.24} clearcoat={.8} clearcoatRoughness={.15} emissive="#ad62ff" />
+          <meshPhysicalMaterial ref={nucleusMaterial} color="#c1d0e5" metalness={.67} roughness={.24} clearcoat={.8} clearcoatRoughness={.15} emissive="#678bdc" />
         </mesh>
       </group>
     </>

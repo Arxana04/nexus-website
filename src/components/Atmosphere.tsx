@@ -51,7 +51,7 @@ export function Atmosphere() {
         const sx = star.x * width + x * star.depth * 8
         const sy = (star.y * height - parallax * star.depth * .09 + height) % height + y * star.depth * 6
         const alpha = .12 + star.size * .4 + Math.sin(t * .9 + star.phase) * .09
-        ctx.fillStyle = `rgba(232,222,254,${alpha})`
+        ctx.fillStyle = `rgba(220,231,251,${alpha})`
         ctx.beginPath()
         ctx.arc(sx, sy, .28 + star.size ** 5 * 1.03, 0, Math.PI * 2)
         ctx.fill()
@@ -64,7 +64,7 @@ export function Atmosphere() {
         const offsetY = (cluster.y * height - parallax * .14 + height) % height + y * 8
         const points = cluster.points.map(([px, py]) => [offsetX + px * scale, offsetY + py * scale])
         const pulse = Math.sin(t * .42 + index * 1.5)
-        ctx.strokeStyle = `rgba(237,227,255,${.23 + prominence + pulse * .08})`
+        ctx.strokeStyle = `rgba(215,229,255,${.23 + prominence + pulse * .08})`
         ctx.lineWidth = .65
         ctx.beginPath()
         for (const [from, to] of cluster.edges) {
@@ -74,7 +74,7 @@ export function Atmosphere() {
         ctx.stroke()
         for (const [point, [px, py]] of points.entries()) {
           ctx.beginPath()
-          ctx.fillStyle = point % 3 === 0 ? 'rgba(250,245,255,.85)' : 'rgba(226,211,243,.57)'
+          ctx.fillStyle = point % 3 === 0 ? 'rgba(243,248,255,.85)' : 'rgba(193,210,240,.57)'
           ctx.arc(px, py, point % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2)
           ctx.fill()
         }
@@ -88,11 +88,11 @@ export function Atmosphere() {
         const dy = (digit.y * height - parallax * .07 + height) % height + drift * 7
         const alpha = .24 + digit.phase * .34 - entry * .15
         if (entry > .65 && entry < 1 && index % 2 === 0) {
-          ctx.fillStyle = `rgba(157,110,192,${alpha})`
+          ctx.fillStyle = `rgba(126,157,220,${alpha})`
           for (let part = 0; part < 4; part++) ctx.fillRect(dx + part * 3 + drift * part * 3, dy - part * 3, 1, 1)
         } else {
           const value = digit.text.length === 1 && Math.floor(t / 6 + digit.phase) % 2 ? String(1 - Number(digit.text)) : digit.text
-          ctx.fillStyle = `rgba(139,90,178,${alpha})`
+          ctx.fillStyle = `rgba(110,139,204,${alpha})`
           ctx.fillText(value, dx, dy)
         }
       }

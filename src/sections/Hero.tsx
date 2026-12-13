@@ -27,9 +27,9 @@ function canRenderScene() {
 function OrbitalGuides() {
   return (
     <svg className="orbital-guides" viewBox="0 0 680 680" fill="none" aria-hidden="true">
-      <defs><radialGradient id="orbit-light"><stop stopColor="#ac81ee" stopOpacity=".22" /><stop offset="1" stopColor="#532875" stopOpacity="0" /></radialGradient></defs>
+      <defs><radialGradient id="orbit-light"><stop stopColor="var(--accent-strong)" stopOpacity=".22" /><stop offset="1" stopColor="var(--indigo)" stopOpacity="0" /></radialGradient></defs>
       <circle cx="340" cy="340" r="284" fill="url(#orbit-light)" />
-      <g stroke="#bc9de8" strokeOpacity=".24">
+      <g stroke="var(--accent)" strokeOpacity=".24">
         <circle cx="340" cy="340" r="261" strokeDasharray="2 7" />
         <circle cx="340" cy="340" r="227" strokeOpacity=".15" />
         <circle cx="340" cy="340" r="281" strokeOpacity=".15" />
@@ -37,11 +37,11 @@ function OrbitalGuides() {
         <path d="M106 194a274 274 0 0 1 135-110m279 61a274 274 0 0 1 89 113M568 489a274 274 0 0 1-124 102" strokeOpacity=".42" />
         <ellipse cx="340" cy="340" rx="312" ry="100" transform="rotate(-23 340 340)" strokeOpacity=".25" />
       </g>
-      <g fill="#d7bafb">
+      <g fill="var(--silver)">
         <circle cx="541" cy="175" r="2.7" /><circle cx="162" cy="530" r="2.2" opacity=".64" />
         <circle cx="81" cy="329" r="1.8" opacity=".68" /><circle cx="583" cy="435" r="2.4" opacity=".7" />
       </g>
-      <g transform="translate(583 136) rotate(-27)" stroke="#c6a5eb" opacity=".6" strokeWidth="1">
+      <g transform="translate(583 136) rotate(-27)" stroke="var(--accent)" opacity=".6" strokeWidth="1">
         <path d="M-9 0h18m-13-4h8v8H-4zm-17-3h10v6h-10zm32 0h10v6H11zm-29 0v6m3-6v6m29-6v6m3-6v6M0-4v-6" />
       </g>
     </svg>

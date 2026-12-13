@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
             { tag: 'link', attrs: { rel: 'canonical', href: site } },
             { tag: 'meta', attrs: { property: 'og:url', content: site } },
             { tag: 'meta', attrs: { property: 'og:image', content: site + 'images/share.webp' } },
-            { tag: 'meta', attrs: { property: 'og:image:alt', content: 'NEXUS wordmark beside a purple atomic emblem' } },
+            { tag: 'meta', attrs: { property: 'og:image:alt', content: 'NEXUS wordmark beside a blue and silver atomic emblem' } },
             { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
             { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
             { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
