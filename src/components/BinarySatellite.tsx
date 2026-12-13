@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, ShaderMaterial } from 'three'
+import { BufferGeometry, CanvasTexture, Float32BufferAttribute, DoubleSide, Group, MeshStandardMaterial, ShaderMaterial, Vector2 } from 'three'
 
 // Coordinates use the same 680-unit frame as the orbital guides.
 function satelliteGeometry(compact: boolean) {
@@ -25,34 +25,47 @@ function satelliteGeometry(compact: boolean) {
       for (let i = 0; i <= columns; i++) {
         for (let j = -rows; j <= rows; j++) {
           const edge = i === 0 || i === columns || Math.abs(j) === rows
-          bit(side * (110 + panel * 72 + i * dx), j * 60 / rows, 0, edge ? .93 : .48 + j / rows * .16)
+          for (const z of [-5, 5]) {
+            bit(side * (110 + panel * 72 + i * dx), j * 60 / rows, z, edge ? .93 : .48 + j / rows * .16)
+          }
         }
       }
     }
   }
 
-  // Bus, recessed instrument panel and shaded back edges.
+  // Cover all six faces, sharing the digits along the corners.
+  const depth = compact ? 5 : 9
   for (let i = -body; i <= body; i++) {
     for (let j = -body; j <= body; j++) {
       const rim = Math.abs(i) === body || Math.abs(j) === body
       const inset = Math.abs(i) <= body * .6 && Math.abs(j) <= body * .5
-      bit(i * dx, j * dy, 38, rim ? 1 : inset ? .34 : .78)
+      for (const z of [-48, 48]) bit(i * dx, j * dy, z, rim ? 1 : inset ? .42 : .8)
     }
-    bit(-56, i * dy, -34, .64)
-    if (i > -body) bit(i * dx, 84, -34, .86)
+    for (let k = 1; k < depth; k++) {
+      const z = 96 * k / depth - 48
+      for (const side of [-1, 1]) {
+        bit(side * 56, i * dy, z, Math.abs(i) === body ? .95 : .54)
+        if (Math.abs(i) < body) bit(i * dx, side * 84, z, .72)
+      }
+    }
   }
-  for (let i = -4; i <= 4; i += compact ? 2 : 1) {
-    bit(i * 8, -96, 0, .88)
-    if (!compact) bit(i * 10, -109, 0, .55)
-    bit(i * 12, -122, 0, 1)
-    if (Math.abs(i) < 3) bit(i * 8, 96, 0, .86)
+  // Wrap the thruster in rings of digits so they stay on its surface.
+  for (let ring = 0; ring <= 3; ring++) {
+    const radius = 30 + 6 * ring
+    const count = Math.round(2 * Math.PI * radius / (dx * 1.5))
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2 * Math.PI / count
+      bit(radius * Math.cos(angle), -86 - ring * 12, radius * Math.sin(angle), ring === 3 ? 1 : .6)
+    }
   }
   // Parabolic reflector, feed supports and receiver.
-  for (let row = -rows; row <= 0; row++) {
-    const width = Math.round(96 / dx * Math.sqrt(1 + row / rows))
-    for (let i = -width; i <= width; i++) {
-      bit(i * dx, 168 + row * 60 / rows, Math.sqrt(width ** 2 - i ** 2) * dx / 2,
-        row === 0 || Math.abs(i) === width ? 1 : .55 - row / rows * .3)
+  for (let row = 0; row <= rows; row++) {
+    const radius = 96 * Math.sqrt(row / rows)
+    const count = Math.max(1, Math.round(2 * Math.PI * radius / (dx * 1.45)))
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2 * Math.PI / count
+      bit(radius * Math.cos(angle), 108 + row * 60 / rows, radius * Math.sin(angle),
+        row === rows ? 1 : .8 - .3 * row / rows)
     }
   }
   for (let j = 1; j <= 6; j += compact ? 2 : 1) {
@@ -81,8 +94,18 @@ function digitTexture() {
   return new CanvasTexture(atlas)
 }
 
+const dishProfile = Array.from({ length: 17 }, (_, i) => {
+  const t = i / 16
+  return new Vector2(.93 * t, 1.1 + .56 * t * t)
+})
+
 export function useBinarySatellite(compact: boolean) {
   const satellite = useRef<Group>(null)
+  // The dark surfaces occlude rear digits and catch light as the satellite turns.
+  const hull = useMemo(() => new MeshStandardMaterial({
+    color: '#112453', metalness: .38, roughness: .6, side: DoubleSide, transparent: true,
+  }), [])
+  useEffect(() => () => hull.dispose(), [hull])
   const material = useRef<ShaderMaterial>(null)
   const geometry = useMemo(() => satelliteGeometry(compact), [compact])
   const uniforms = useMemo(() => ({
@@ -93,6 +116,8 @@ export function useBinarySatellite(compact: boolean) {
 
   function update(time: number, expand: number, pixels: number) {
     if (!satellite.current || !material.current) return
+    hull.opacity = Math.max(0, 1 - expand * 3)
+    hull.visible = hull.opacity > 0
     satellite.current.visible = expand < 1
     satellite.current.rotation.set(.13, .24, .54 + Math.sin(time * .3) * .04)
     material.current.uniforms.time.value = time
@@ -102,7 +127,17 @@ export function useBinarySatellite(compact: boolean) {
 
   const model = (
     <group ref={satellite}>
-      <points geometry={geometry}>
+      <mesh material={hull}><boxGeometry args={[1.105, 1.665, .945]} /></mesh>
+      <mesh material={hull}><latheGeometry args={[dishProfile, 48]} /></mesh>
+      <mesh material={hull} position={[0, .96, 0]}><cylinderGeometry args={[.14, .21, .28, 16]} /></mesh>
+      <mesh material={hull} position={[0, -1.03, 0]}><cylinderGeometry args={[.29, .47, .36, 24]} /></mesh>
+      <mesh material={hull}><boxGeometry args={[2.18, .12, .1]} /></mesh>
+      {[-1, 1].flatMap(side => [0, 1, 2].map(panel => (
+        <mesh key={side * (panel + 1)} position={[side * (1.38 + panel * .72), 0, 0]} material={hull}>
+          <boxGeometry args={[.56, 1.2, .06]} />
+        </mesh>
+      )))}
+      <points geometry={geometry} renderOrder={1}>
         <shaderMaterial ref={material} transparent depthWrite={false} uniforms={uniforms}
           vertexShader={`
             attribute float shade;
@@ -114,7 +149,10 @@ export function useBinarySatellite(compact: boolean) {
               light = shade + .09 * sin(position.x * 4. - time * 1.8 + seed);
               vec3 p = position * (1. + expand * seed * .6);
               p.y += expand * (seed - .5) * 3.;
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+              // Lift the glyphs slightly above the shell to avoid slicing letters at oblique angles.
+              vec4 view = modelViewMatrix * vec4(p, 1.);
+              view.z += .052;
+              gl_Position = projectionMatrix * view;
               gl_PointSize = size * 10.4 / gl_Position.w;
             }
           `}

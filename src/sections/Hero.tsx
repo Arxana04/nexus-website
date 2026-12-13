@@ -118,9 +118,12 @@ export function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title" tabIndex={-1}>
       <div className="hero-stage" ref={stage} onPointerMove={(event) => {
-        if (event.pointerType !== 'mouse' || !ready || reduced) return
-        const bounds = event.currentTarget.getBoundingClientRect()
-        pointer.current = { x: (event.clientX - bounds.left) / bounds.width - .5, y: (event.clientY - bounds.top) / bounds.height - .5 }
+        if (event.pointerType === 'touch' || !ready || reduced || !visual.current) return
+        const bounds = visual.current.getBoundingClientRect()
+        pointer.current = {
+          x: Math.tanh((event.clientX - bounds.left - bounds.width / 2) * 2 / bounds.width),
+          y: Math.tanh((event.clientY - bounds.top - bounds.height / 2) * 2 / bounds.height),
+        }
       }} onPointerLeave={() => { pointer.current = { x: 0, y: 0 } }}>
         <div className="hero-inner container">
           <div className="hero-copy" ref={copy}>

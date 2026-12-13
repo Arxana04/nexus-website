@@ -63,6 +63,7 @@ section[id] { scroll-margin-top: var(--header); }
 }
 .header-inner { width: min(100% - 2 * var(--gutter), 1330px); height: calc(var(--header) - 1px); margin-inline: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .wordmark { display: block; width: calc(var(--header) * 1.48); }
+.header-inner .wordmark, .mobile-navigation__header .wordmark { width: calc(var(--header) * 1.74); }
 .wordmark img, .hero h1 img { width: 100%; height: auto; }
 .desktop-navigation { display: flex; align-items: center; gap: clamp(18px, 2.9vw, 44px); height: 100%; }
 .desktop-navigation a { position: relative; display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; transition: color .2s; }

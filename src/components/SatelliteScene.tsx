@@ -52,8 +52,8 @@ function Satellite({ progress, pointer, compact, onReady }: SceneProps) {
     const exit = MathUtils.smoothstep(p, .88, 1)
     const time = elapsed.current += Math.min(delta, .06)
 
-    root.rotation.y = MathUtils.damp(root.rotation.y, .08 + Math.sin(time * .2) * .08 + pointer.current.x * .18 + push * .76 - settle * .83, 3, delta)
-    root.rotation.x = MathUtils.damp(root.rotation.x, -.05 + Math.sin(time * .24) * .075 + pointer.current.y * .18 + expand * .38, 3, delta)
+    root.rotation.y = MathUtils.damp(root.rotation.y, .08 + Math.sin(time * .2) * .08 + pointer.current.x * .95 * (1 - push) + push * .76 - settle * .83, 6, delta)
+    root.rotation.x = MathUtils.damp(root.rotation.x, -.05 + Math.sin(time * .24) * .075 + pointer.current.y * .63 * (1 - push) + expand * .38, 6, delta)
     root.rotation.z = Math.sin(time * .14) * .045
     root.position.y = Math.sin(time * .8) * .10 + settle * .18
     root.scale.setScalar(1 - exit * .38)
