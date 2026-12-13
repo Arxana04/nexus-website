@@ -5,7 +5,7 @@ import { NexusLogo } from '../components/Identity'
 import { club } from '../content'
 import { useMedia, usePageVisible, useReducedMotion } from '../hooks'
 
-const AtomScene = lazy(() => import('../components/AtomScene'))
+const SatelliteScene = lazy(() => import('../components/SatelliteScene'))
 
 class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
   state = { failed: false }
@@ -41,9 +41,6 @@ function OrbitalGuides() {
       <g fill="var(--silver)">
         <circle cx="541" cy="175" r="2.7" /><circle cx="162" cy="530" r="2.2" opacity=".64" />
         <circle cx="81" cy="329" r="1.8" opacity=".68" /><circle cx="583" cy="435" r="2.4" opacity=".7" />
-      </g>
-      <g transform="translate(583 136) rotate(-27)" stroke="var(--accent)" opacity=".6" strokeWidth="1">
-        <path d="M-9 0h18m-13-4h8v8H-4zm-17-3h10v6h-10zm32 0h10v6H11zm-29 0v6m3-6v6m29-6v6m3-6v6M0-4v-6" />
       </g>
     </svg>
   )
@@ -136,12 +133,12 @@ export function Hero() {
               <a className="button button--outline" href={club.recruitingUrl ?? '#contact'}>Join the club <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
           </div>
-          <div className="hero-visual" role="img" aria-label="Three silver-blue electron orbits surrounding a luminous nucleus">
-            <div className="atom-scene" ref={visual}>
+          <div className="hero-visual" role="img" aria-label="A satellite with a dish and twin solar panels built from glowing zeros and ones">
+            <div className="satellite-scene" ref={visual}>
               <OrbitalGuides />
-              <img className={'atom-fallback' + (ready && !reduced ? ' atom-fallback--hidden' : '')} src="/images/atom.webp" width="700" height="700" alt="" fetchPriority="high" />
+              <img className={'satellite-fallback' + (ready && !reduced ? ' satellite-fallback--hidden' : '')} src="/images/satellite.webp" width="700" height="700" alt="" fetchPriority="high" />
               <div className={'hero-canvas' + (ready ? ' hero-canvas--ready' : '')}>
-                {webgl && !reduced && <SceneBoundary onError={onSceneError}><Suspense fallback={null}><AtomScene progress={progress} pointer={pointer} compact={compact} active={visible && nearby} onReady={onReady} /></Suspense></SceneBoundary>}
+                {webgl && !reduced && <SceneBoundary onError={onSceneError}><Suspense fallback={null}><SatelliteScene progress={progress} pointer={pointer} compact={compact} active={visible && nearby} onReady={onReady} /></Suspense></SceneBoundary>}
               </div>
             </div>
           </div>
