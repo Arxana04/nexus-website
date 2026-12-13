@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 240" fill="none">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#fff"/>
+      <stop offset=".17" stop-color="#c2d1ff" stop-opacity=".68"/>
+      <stop offset=".44" stop-color="#8a9fff" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#667aff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="link" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#aebaff" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#c5ceff" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#aebaff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="dot">
+      <circle r="9" fill="url(#glow)"/>
+      <circle r="1.9" fill="#e6eaff"/>
+    </g>
+  </defs>
+  <path d="M4 45 21 56 56 49 96 2" stroke="url(#link)"/>
+  <use href="#dot" transform="translate(21 56) scale(.85)"/>
+  <use href="#dot" transform="translate(56 49) scale(1.55)"/>
+  <g stroke="#8492ff">
+    <circle cx="184" cy="214" r="105" stroke-width="14" stroke-dasharray="1.4 6.1" opacity=".33"/>
+    <circle cx="184" cy="214" r="142" stroke-width="1.4" opacity=".45"/>
+    <path d="M32 242 A154 154 0 0 1 33 183 M46 145 A154 154 0 0 1 172 60" opacity=".58"/>
+  </g>
+  <use href="#dot" x="33" y="183"/>
+  <use href="#dot" x="46" y="145"/>
+  <use href="#dot" transform="translate(92 91) scale(1.35)"/>
+  <use href="#dot" x="172" y="60"/>
+  <g transform="translate(165 181)">
+    <circle r="16" fill="url(#glow)"/>
+    <path fill="#f6f8ff" d="M0 -26 Q1 -1 3 -1 L26 0 L3 1 Q1 1 0 26 Q-1 1 -3 1 L-26 0 L-3 -1 Q-1 -1 0 -26"/>
+  </g>
+</svg>
