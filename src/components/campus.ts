@@ -1,130 +1,114 @@
-// Coordinates trace the front elevation in the supplied aerial view, mirrored about the dome.
+// The front elevation is mirrored about the dome in a 1000 × 660 sky.
 type Point = [number, number]
-type Star = { x: number; y: number; size: number }
-type Segment = { points: Point[]; strength: number }
+type Star = { x: number; y: number; size: number; arrival: number }
+type Connection = { from: Star; to: Star; strength: number }
 
 export const width = 1000
 export const height = 660
 const center = width / 2
-const lines: Segment[] = []
+const connections: Connection[] = []
 const nodes = new Map<string, Star>()
 
 function star([x, y]: Point, size: number) {
-  const key = Math.round(x) + ',' + Math.round(y)
-  if ((nodes.get(key)?.size ?? 0) < size) nodes.set(key, { x, y, size })
+  const key = x + ',' + y
+  const existing = nodes.get(key)
+  if (existing) {
+    existing.size = Math.max(existing.size, size)
+    return existing
+  }
+  // The first wave descends the dome, then branches out along both wings.
+  const arrival = .22 + (y + Math.abs(center - x) * .84) / 575
+  const node = { x, y, size, arrival }
+  nodes.set(key, node)
+  return node
 }
 
 function path(strength: number, ...points: Point[]) {
-  lines.push({ points, strength })
-  for (const point of points) star(point, .6 + strength * 1.6)
+  const vertices = points.map(point => star(point, 1.15 + strength * 1.7))
+  for (let i = 1; i < vertices.length; i++) {
+    const a = vertices[i - 1]
+    const b = vertices[i]
+    const [from, to] = a.arrival < b.arrival ? [a, b] : [b, a]
+    connections.push({ from, to, strength })
+  }
 }
 
 function buildDome() {
-  path(1, [500, 39], [500, 72], [490, 90], [510, 90], [500, 72])
-  star([500, 39], 6)
-  star([500, 72], 3.3)
-
-  // The ribs converge at the finial. Faceted arcs give the roof its star-map outline.
-  const rings = [
-    [91, 12], [102, 39], [122, 62], [151, 79], [186, 86], [199, 86],
-    [240, 86], [251, 94], [262, 84], [311, 84], [323, 95],
-  ]
-  const ribs = [-1, -.83, -.46, 0, .46, .83, 1]
-  const tiers = rings.map(([y, radius]) => ribs.map((u): Point =>
-    [center + radius * u, y + (1 - u * u) * radius * .115]))
-  for (const [index, tier] of tiers.entries()) {
-    path([1, .28, .21, .26, 1, .78, .65, 1, .65, .7, 1][index], ...tier)
-    if (index === 0) continue
-    for (const [column, point] of tier.entries()) {
-      const edge = column === 0 || column === ribs.length - 1
-      path(edge ? .95 : index <= 4 ? .76 : .56, tiers[index - 1][column], point)
-      if (column && index <= 4) {
-        const left = column <= 3
-        const start = tiers[index - 1][left ? column : column - 1]
-        path(.22, start, tier[left ? column - 1 : column])
-      }
-    }
+  path(1, [500, 39], [500, 76], [500, 92])
+  star([500, 39], 5.6)
+  for (const side of [-1, 1]) {
+    const point = (distance: number, y: number): Point => [center + side * distance, y]
+    const shoulder = point(39, 102)
+    const rim = point(86, 189)
+    const belt = point(92, 249)
+    const base = point(95, 323)
+    path(.96, [500, 92], shoulder, point(68, 130), point(81, 158), rim, belt, base)
+    path(.72, [500, 92], point(28, 135), point(41, 197), point(44, 258), point(45, 331))
+    path(.46, shoulder, point(28, 135), point(81, 158))
+    path(.9, rim, point(41, 197), [500, 201])
+    path(.82, belt, point(44, 258), [500, 262])
+    path(.87, base, point(45, 331), [500, 335])
+    star(shoulder, 3.6)
+    star(rim, 4.3)
+    star(belt, 3.4)
+    star(base, 3.8)
   }
-  for (const tier of [1, 4, 7, 10]) {
-    star(tiers[tier][0], 3.6)
-    star(tiers[tier][6], 3.6)
-  }
-  star(tiers[4][3], 3.8)
-  for (const offset of [-62, -22, 22, 62]) {
-    const x = center + offset
-    const y = 216 - Math.abs(offset) * .07
-    path(.43, [x - 5, y + 17], [x - 5, y], [x + 5, y], [x + 5, y + 17])
-    path(.5, [x - 6, y + 92], [x - 6, y + 63], [x + 6, y + 63], [x + 6, y + 92])
-  }
+  path(.57, [500, 92], [500, 145], [500, 201])
+  star([500, 201], 3.8)
 }
 
 function buildWing(side: number) {
   const point = (distance: number, y: number): Point => [center + side * distance, y]
   const outer = point(457, 326)
   const corner = point(351, 277)
-  const inner = point(104, 378)
+  const inner = point(109, 383)
   const base = point(430, 431)
-  const foot = point(104, 492)
-  path(.94, outer, corner, point(162, 299), point(111, 322), point(94, 323))
-  path(.85, point(162, 299), point(162, 343), point(131, 356), inner)
-  path(1, outer, inner, foot, base, outer)
-  path(.54, point(451, 339), point(104, 391))
-  path(.56, point(437, 407), point(104, 465))
-  path(.38, point(441, 383), point(104, 436))
-  for (const vertex of [outer, corner, inner, base, foot]) star(vertex, 4.3)
+  const foot = point(109, 492)
+  const ridge = point(172, 301)
+  const roof = point(265, 288)
 
-  // A few of the repeated bays and arches convey the perspective of the long wings.
-  const bays = 10
-  for (let i = 0; i <= bays; i++) {
-    const t = i / bays
-    const top = point(121 + 310 * t, 389 - 46 * t)
-    const bottom = point(120 + 294 * t, 462 - 52 * t)
-    path(.68, top, bottom)
-    path(.31, [top[0] + side * 6, top[1] - 1], [bottom[0] + side * 6, bottom[1] - 1])
-    if (i === bays) continue
-    const archX = 133 + 288 * t
-    const archY = 486 - 55 * t
-    path(.51, point(archX - 7, archY), point(archX - 7, archY - 12), point(archX, archY - 19),
-      point(archX + 7, archY - 14), point(archX + 7, archY - 2))
-    if (i % 3 === 1) star(top, 2.75)
-  }
+  path(.86, point(95, 323), ridge, roof, corner, outer)
+  path(.84, outer, base)
+  path(.57, ridge, point(155, 344), inner)
+  path(.46, point(155, 344), point(234, 325), roof, point(326, 311), corner)
+  path(.4, point(234, 325), point(299, 352), point(326, 311), outer)
 
-  const roof = [corner, point(326, 308), point(273, 286), point(234, 324), point(162, 299), point(162, 343)]
-  path(.44, ...roof)
-  path(.29, outer, roof[1], point(293, 350), roof[3], point(197, 364), roof[5])
-  path(.34, corner, point(389, 336), roof[1], roof[3], roof[5])
-  path(.64, point(104, 378), point(94, 345), point(94, 323))
-  path(.34, point(94, 345), point(162, 343), point(111, 322))
-  star(roof[1], 3)
-  star(roof[3], 2.8)
+  // Sparse bays and diagonal links leave the night sky visible through the facade.
+  const eaves = [inner, point(170, 372), point(232, 361), point(299, 352), point(376, 339), outer]
+  const foundation = [foot, point(168, 481), point(225, 470), point(290, 458), point(363, 444), base]
+  path(.95, ...eaves)
+  path(.88, ...foundation)
+  for (let i = 1; i < eaves.length - 1; i++) path(.52, eaves[i], foundation[i])
+  path(.35, eaves[1], foundation[2], eaves[3])
+  path(.32, eaves[4], base)
+  for (const vertex of [outer, corner, inner, base, foot]) star(vertex, 4.2)
+  for (const vertex of [ridge, eaves[2], foundation[3], point(326, 311)]) star(vertex, 3.5)
 }
 
 function buildEntrance() {
-  path(.9, [405, 323], [405, 347], [500, 357], [595, 347], [595, 323])
-  path(.85, [391, 383], [407, 355], [593, 355], [609, 383], [391, 383])
-  path(1, [391, 383], [391, 396], [609, 396], [609, 383])
-  path(.42, [407, 355], [453, 383], [500, 357], [547, 383], [593, 355])
-  for (const x of [408, 445, 482, 518, 555, 592]) {
-    path(.93, [x - 5, 401], [x - 5, 512], [x + 5, 512], [x + 5, 401])
-    for (const y of [397, 515]) path(.74, [x - 9, y], [x + 9, y])
-    if (x === 408 || x === 592) star([x - 5, 401], 3.2)
+  path(.8, [405, 323], [405, 354], [500, 365], [595, 354], [595, 323])
+  path(.85, [391, 383], [405, 354])
+  path(.85, [595, 354], [609, 383])
+  path(.52, [431, 383], [500, 365], [569, 383])
+
+  const columns = [391, 431, 476, 524, 569, 609]
+  const lintel = columns.map((x): Point => [x, 383])
+  const steps = columns.map((x): Point => [x, 518])
+  path(.95, ...lintel)
+  path(.95, ...steps)
+  for (let i = 0; i < columns.length; i++) {
+    const outer = i === 0 || i === columns.length - 1
+    if (outer) {
+      path(.9, lintel[i], [columns[i], 492], steps[i])
+      star(steps[i], 4.4)
+    } else {
+      path(.68, lintel[i], steps[i])
+    }
   }
-  path(.55, [491, 505], [491, 443], [509, 443], [509, 505])
-  path(.9, [391, 396], [391, 518], [609, 518], [609, 396])
-  for (const x of [391, 609]) {
-    star([x, 383], 4.3)
-    star([x, 518], 4)
-  }
-  for (let step = 0; step < 5; step++) {
-    const offset = 121 + step * 22
-    const y = 526 + step * 17
-    path(.66 - step * .07, [center - offset, y], [center + offset, y])
-  }
-  for (const sign of [-1, 1]) {
-    path(.65, [center + sign * 109, 518], [center + sign * 209, 594])
-    path(.27, [center + sign * 25, 518], [center + sign * 33, 594])
-    star([center + sign * 209, 594], 3.2)
-  }
+  path(.6, [391, 518], [347, 552], [291, 594], [500, 594], [709, 594], [653, 552], [609, 518])
+  path(.4, [347, 552], [500, 552], [653, 552])
+  star([291, 594], 3.8)
+  star([709, 594], 3.8)
 }
 
 buildDome()
@@ -135,63 +119,46 @@ buildEntrance()
 export const stars = [...nodes.values()]
 
 export function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  if (size > 2.4) {
-    const radius = size * 6
-    const light = ctx.createRadialGradient(x, y, 0, x, y, radius)
-    light.addColorStop(0, '#e5f6ff')
-    light.addColorStop(.12, '#94c5ffb5')
-    light.addColorStop(.45, '#447aff45')
-    light.addColorStop(1, '#2959d300')
-    ctx.fillStyle = light
-    ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
-    ctx.fillStyle = '#d6edffd9'
-    ctx.beginPath()
-    for (let i = 0; i < 8; i++) {
-      const angle = i * Math.PI / 4
-      const ray = i % 2 ? size * .4 : size * (i % 4 ? 3.6 : 2.6)
-      ctx.lineTo(x + Math.cos(angle) * ray, y + Math.sin(angle) * ray)
-    }
-    ctx.fill()
-  }
-  ctx.fillStyle = size < 1.4 ? '#95b7f2' : '#f4faff'
+  const radius = size * 5
+  const light = ctx.createRadialGradient(x, y, 0, x, y, radius)
+  light.addColorStop(0, '#ffffff')
+  light.addColorStop(.19, '#b2dbffcd')
+  light.addColorStop(.36, '#6aabff75')
+  light.addColorStop(.65, '#437fff24')
+  light.addColorStop(1, '#2959d300')
+  ctx.fillStyle = light
+  ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius)
+  ctx.fillStyle = '#f9fdff'
   ctx.beginPath()
-  ctx.arc(x, y, size * .8, 0, Math.PI * 2)
+  ctx.arc(x, y, size, 0, Math.PI * 2)
   ctx.fill()
 }
 
-// Cache the fine linework, scattered stardust and node halos at the current display resolution.
-export function paintCampus(ctx: CanvasRenderingContext2D) {
+export const formationDuration = 2
+
+export function paintCampus(ctx: CanvasRenderingContext2D, elapsed = formationDuration) {
   const glow = ctx.createRadialGradient(500, 323, 0, 500, 323, 355)
-  glow.addColorStop(0, '#416ec43a')
+  glow.addColorStop(0, '#416ec42e')
   glow.addColorStop(1, '#223c9300')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, width, height)
 
-  let seed = 47
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    return seed / 4294967296
-  }
-
-  for (const { points, strength } of lines) {
-    ctx.strokeStyle = 'rgba(176, 211, 255, ' + strength + ')'
-    ctx.lineWidth = .82 + strength * .86
+  ctx.lineCap = 'round'
+  for (const { from, to, strength } of connections) {
+    if (elapsed <= from.arrival) continue
+    const duration = Math.max(.16, to.arrival - from.arrival)
+    const fraction = Math.min(1, (elapsed - from.arrival) / duration)
+    ctx.strokeStyle = `rgba(172, 207, 255, ${strength * .8})`
+    ctx.lineWidth = .68 + strength * .74
     ctx.beginPath()
-    for (const [x, y] of points) ctx.lineTo(x, y)
+    ctx.moveTo(from.x, from.y)
+    ctx.lineTo(from.x + (to.x - from.x) * fraction, from.y + (to.y - from.y) * fraction)
     ctx.stroke()
-    for (let i = 1; i < points.length; i++) {
-      const [x, y] = points[i - 1]
-      const dx = points[i][0] - x
-      const dy = points[i][1] - y
-      const count = Math.hypot(dx, dy) * strength * .4
-      for (let j = 0; j < count; j++) {
-        const t = random()
-        const spread = 2 + random() ** 3 * 33
-        ctx.globalAlpha = .22 + random() * .65
-        drawStar(ctx, x + dx * t + (random() - .5) * spread, y + dy * t + (random() - .5) * spread, .4 + random() * .92)
-      }
-    }
-    ctx.globalAlpha = 1
   }
-  for (const { x, y, size } of stars) drawStar(ctx, x, y, size)
+  for (const { x, y, size, arrival } of stars) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, (elapsed - arrival * .15) / .24))
+    const flash = Math.max(0, 1 - Math.abs(elapsed - arrival) / .24)
+    drawStar(ctx, x, y, size * (1 + .35 * flash))
+  }
+  ctx.globalAlpha = 1
 }

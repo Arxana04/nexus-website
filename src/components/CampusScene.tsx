@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { drawStar, height, paintCampus, stars, width } from './campus'
+import { drawStar, formationDuration, height, paintCampus, stars, width } from './campus'
 import { usePageVisible, useReducedMotion } from '../hooks'
 
-const brightStars = stars.filter(({ size }) => size > 2.6)
+const brightStars = stars.filter(({ size }) => size > 3)
 const orbits = [130, 223, 333, 442]
 const planetColors = ['#bdceff', '#7495f0', '#cbdff9', '#889ad8']
 
@@ -57,6 +57,7 @@ function drawOrbits(ctx: CanvasRenderingContext2D, time: number, progress: numbe
 
 export function CampusScene({ progress }: { progress: RefObject<number> }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const started = useRef<number | null>(null)
   const reduced = useReducedMotion()
   const visible = usePageVisible()
 
@@ -67,6 +68,8 @@ export function CampusScene({ progress }: { progress: RefObject<number> }) {
     const background = artwork.getContext('2d')
     if (!element || !ctx || !background) return
 
+    if (started.current === null) started.current = performance.now()
+    const start = started.current
     let frame = 0
     let last = 0
     let nearby = false
@@ -74,22 +77,28 @@ export function CampusScene({ progress }: { progress: RefObject<number> }) {
       if (!ctx) return
       const t = reduced ? 0 : now / 1000
       const p = reduced ? 0 : progress.current
+      const elapsed = (now - start) / 1000
       ctx.clearRect(0, 0, width, height)
+      if (!reduced && elapsed < formationDuration && p === 0) {
+        paintCampus(ctx, elapsed)
+        return
+      }
       const campusOpacity = 1 - smoothStep((p - .26) / .24)
       if (campusOpacity > 0) {
         ctx.globalAlpha = campusOpacity
         ctx.drawImage(artwork, 0, 0, width, height)
         for (const [i, star] of brightStars.entries()) {
           const pulse = .5 + .5 * Math.sin(t * 1.22 + i * 2.4)
-          ctx.globalAlpha = campusOpacity * pulse * .67
-          drawStar(ctx, star.x, star.y, star.size * 1.45)
+          ctx.globalAlpha = campusOpacity * pulse * .5
+          drawStar(ctx, star.x, star.y, star.size * 1.23)
         }
       }
       if (p > .26) drawOrbits(ctx, t, p)
       ctx.globalAlpha = 1
     }
     function tick(now: number) {
-      if (now - last > (progress.current > 0 ? 16 : 50)) {
+      const animating = now - start < formationDuration * 1000 || progress.current > 0
+      if (now - last > (animating ? 16 : 50)) {
         draw(now)
         last = now
       }

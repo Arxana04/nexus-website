@@ -103,7 +103,15 @@ section[id] { scroll-margin-top: var(--header); }
 .button--outline { color: var(--silver); border-color: var(--line-strong); background: #0d1629c2; }
 .button--outline:hover { background: var(--indigo); border-color: var(--silver); }
 .hero-visual { position: absolute; z-index: 1; top: 50%; left: 42%; width: 61%; transform: translateY(-47%); pointer-events: none; }
-.campus-scene { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 660; animation: campus-in .72s both .15s; }
+.campus-scene { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 660; }
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1000 / 660;
+  backdrop-filter: blur(1.4px);
+  mask-image: linear-gradient(90deg, #000, transparent 22%, transparent 78%, #000);
+}
 .campus-caption { display: flex; justify-content: center; align-items: center; gap: 9px; color: var(--muted); font: 400 10px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
 .campus-caption svg { color: var(--accent); }
 .scroll-cue { position: absolute; z-index: 3; bottom: clamp(24px, 5.6vh, 57px); left: 0; display: inline-flex; align-items: center; gap: 12px; color: var(--muted); font: 400 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
@@ -112,7 +120,6 @@ section[id] { scroll-margin-top: var(--header); }
 .hero-continuation { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; visibility: hidden; opacity: 0; pointer-events: none; text-align: center; }
 .hero-continuation p { width: min(900px, 84%); color: var(--star); text-shadow: 0 2px 30px #061022, 0 0 50px #1d3765; font: 630 clamp(31px, 7vw, 104px)/.94 var(--title); letter-spacing: -.061em; text-transform: uppercase; }
 @keyframes foreground-in { from { opacity: 0; transform: translateY(12px); } }
-@keyframes campus-in { from { opacity: 0; } }
 
 .section { position: relative; padding-block: clamp(80px, 10.2vw, 158px); border-top: 1px solid #afc4f624; }
 .section--about { background: linear-gradient(104deg, #0a1120ef, #0a1120dd 65%, #111b32dc); }
