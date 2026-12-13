@@ -16,7 +16,7 @@ export function AtomMark({ size = 33 }: { size?: number }) {
 
 export function Wordmark({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   return (
-    <a className="wordmark" href="#home" onClick={onNavigate} aria-label="NEXUS home">
+    <a className="wordmark" href="/#home" onClick={onNavigate} aria-label="NEXUS home">
       <img src={compact ? '/images/nexus-logo.svg#wordmark' : '/images/nexus-logo.svg'} width="802" height="454" alt="NEXUS" />
     </a>
   )

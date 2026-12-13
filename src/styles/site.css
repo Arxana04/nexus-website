@@ -364,6 +364,7 @@ section[id] { scroll-margin-top: var(--header); }
 .footer-bottom > p:last-child { color: var(--accent); text-transform: uppercase; letter-spacing: .12em; }
 
 @media (max-width: 1050px) {
+  .desktop-navigation { gap: clamp(12px, 5vw - 27px, 24px); }
   :root { --gutter: clamp(25px, 5.8vw, 64px); }
   .hero-visual { left: 75%; width: 55%; }
   .hero-stage { min-height: 680px; }

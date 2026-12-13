@@ -3,6 +3,7 @@ export const navigation = [
   { id: 'about', label: 'About' },
   { id: 'events', label: 'Events' },
   { id: 'members', label: 'Members' },
+  { id: 'committees', label: 'Committees' },
   { id: 'contact', label: 'Contact Us' },
 ] as const
 

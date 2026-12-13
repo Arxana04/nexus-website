@@ -1,0 +1,28 @@
+.committee-page { padding-block: calc(var(--header) + clamp(42px, 6vh, 80px)) 80px; }
+.committee-heading { display: flex; align-items: center; gap: 24px; margin: 14px 0 32px; }
+.committee-heading h1 { color: var(--star); font: 610 clamp(42px, 7vw, 88px)/1 var(--title); letter-spacing: -.065em; }
+.committee-heading::before { content: ""; order: 1; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong)); }
+.committee-heading svg { order: 2; width: 46px; height: 46px; color: var(--accent); }
+.committee-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.committee-grid li {
+  position: relative;
+  padding: clamp(18px, 1.6vw, 26px);
+  border: 1px solid #8caaff40;
+  background: radial-gradient(ellipse at 0 0, #283e7466, transparent 68%), #0b1425e8;
+}
+.committee-grid svg { color: var(--accent); filter: drop-shadow(0 0 9px #738dff80); }
+.committee-grid span { position: absolute; top: 20px; right: 22px; font: 12px var(--mono); color: var(--muted); }
+.committee-grid h2 { margin-top: 18px; color: var(--star); font: 550 clamp(20px, 1.65vw, 26px)/1.15 var(--title); letter-spacing: -.035em; text-wrap: balance; }
+.committee-grid p { margin-top: 10px; font: 13px var(--mono); color: var(--accent); }
+@media (max-width: 950px) {
+  .committee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .committee-heading { margin-bottom: 24px; }
+  .committee-heading svg { display: none; }
+  .committee-grid { grid-template-columns: 1fr; gap: 12px; }
+  .committee-grid li { padding: 19px 44px 19px 60px; }
+  .committee-grid svg { position: absolute; left: 16px; top: 20px; width: 24px; height: 24px; }
+  .committee-grid span { right: 15px; }
+  .committee-grid h2 { margin: 0; }
+}

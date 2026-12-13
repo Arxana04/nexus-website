@@ -1,5 +1,4 @@
-import { Atmosphere } from './components/Atmosphere'
-import { Footer, Navigation } from './components/Layout'
+import { useLayoutEffect } from 'react'
 import { Hero } from './sections/Hero'
 import { About } from './sections/About'
 import { Events } from './sections/Events'
@@ -7,14 +6,13 @@ import { Members } from './sections/Members'
 import { Contact } from './sections/Contact'
 
 export function App() {
-  return (
-    <>
-      <Atmosphere />
-      <Navigation />
-      <main id="main-content" tabIndex={-1}>
-        <Hero /><About /><Events /><Members /><Contact />
-      </main>
-      <Footer />
-    </>
-  )
+  useLayoutEffect(() => {
+    // Cross-page fragment links can arrive before React has mounted the target.
+    const target = document.getElementById(location.hash.slice(1))
+    if (!target?.matches('section')) return
+    target.scrollIntoView({ behavior: 'instant' })
+    target.focus({ preventScroll: true })
+  }, [])
+
+  return <><Hero /><About /><Events /><Members /><Contact /></>
 }

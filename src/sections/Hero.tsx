@@ -86,6 +86,9 @@ export function Hero() {
     void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
       if (disposed) return
       gsap.registerPlugin(ScrollTrigger)
+      // Preserve a deep-linked section when the lazy hero adds its scroll distance.
+      const target = document.getElementById(location.hash.slice(1))
+      const anchored = target?.matches('.section') && Math.abs(target.getBoundingClientRect().top) < 130
       const handle = gsap.context(() => {
         const timeline = gsap.timeline({
           defaults: { ease: 'none' },
@@ -103,6 +106,10 @@ export function Hero() {
           .fromTo(continuation.current, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: .21 }, .72)
           .to({}, { duration: .07 })
       }, element)
+      if (anchored) {
+        ScrollTrigger.refresh()
+        target?.scrollIntoView({ behavior: 'instant' })
+      }
       cleanup = () => handle.revert()
     }).catch(onSceneError)
     return () => { disposed = true; cleanup?.(); progress.current = 0 }
