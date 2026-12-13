@@ -2,9 +2,9 @@
   <title>Committees</title>
   <defs>
     <linearGradient id="silver" x2="0" y2="1">
-      <stop stop-color="#9eafff"/>
+      <stop stop-color="#c2d2ec"/>
       <stop offset=".48" stop-color="#fff"/>
-      <stop offset="1" stop-color="#c6d2ff"/>
+      <stop offset="1" stop-color="#dde7f7"/>
     </linearGradient>
     <filter id="blur" x="-.3" y="-.6" width="1.6" height="2.2" color-interpolation-filters="sRGB">
       <feGaussianBlur stdDeviation="4"/>
@@ -27,6 +27,6 @@
       <path transform="translate(432 -63)" d="M474 64L472 76H471C470 68 460 65 448 65C438 65 430 69 430 75C430 86 471 82 471 100C471 114 454 119 437 119Q421 119 411 115L413 101H414Q416 115 438 115C450 115 461 111 461 104C461 91 421 96 421 78C421 67 434 62 449 62Q457 62 468 65Q472 66 473 64Z"/>
     </g>
   </defs>
-  <use href="#letters" fill="#536aff" filter="url(#blur)" opacity=".65"/>
+  <use href="#letters" fill="#769ee9" filter="url(#blur)" opacity=".32"/>
   <use href="#letters" fill="url(#silver)"/>
 </svg>
