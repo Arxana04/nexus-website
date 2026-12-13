@@ -20,7 +20,7 @@ function Committees() {
     <div className="container committee-page">
       <SectionLabel>NEXUS / Club directory</SectionLabel>
       <div className="committee-heading">
-        <h1>Committees</h1>
+        <h1><img src="/images/committees-title.svg" width="918" height="84" alt="Committees" /></h1>
         <Orbit aria-hidden="true" strokeWidth={1} />
       </div>
       <ul className="committee-grid">

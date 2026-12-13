@@ -1,6 +1,7 @@
 .committee-page { padding-block: calc(var(--header) + clamp(42px, 6vh, 80px)) 80px; }
 .committee-heading { display: flex; align-items: center; gap: 24px; margin: 14px 0 32px; }
-.committee-heading h1 { color: var(--star); font: 610 clamp(42px, 7vw, 88px)/1 var(--title); letter-spacing: -.065em; }
+.committee-heading h1 { width: min(78%, 850px); margin-left: -1%; }
+.committee-heading img { width: 100%; height: auto; }
 .committee-heading::before { content: ""; order: 1; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong)); }
 .committee-heading svg { order: 2; width: 46px; height: 46px; color: var(--accent); }
 .committee-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -19,7 +20,8 @@
 }
 @media (max-width: 620px) {
   .committee-heading { margin-bottom: 24px; }
-  .committee-heading svg { display: none; }
+  .committee-heading h1 { width: 100%; }
+  .committee-heading::before, .committee-heading svg { display: none; }
   .committee-grid { grid-template-columns: 1fr; gap: 12px; }
   .committee-grid li { padding: 19px 44px 19px 60px; }
   .committee-grid svg { position: absolute; left: 16px; top: 20px; width: 24px; height: 24px; }

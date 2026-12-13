@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 918 84">
+  <title>Committees</title>
+  <defs>
+    <linearGradient id="silver" x2="0" y2="1">
+      <stop stop-color="#9eafff"/>
+      <stop offset=".48" stop-color="#fff"/>
+      <stop offset="1" stop-color="#c6d2ff"/>
+    </linearGradient>
+    <filter id="blur" x="-.3" y="-.6" width="1.6" height="2.2" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <path id="m" d="M0 55V54Q8 53 8 46V8Q8 2 0 1V0H19L50 43L81 0H99V1Q91 2 91 8V47Q91 53 99 54V55H73V54Q81 53 81 47V8L47 56H45L13 10V46Q13 53 22 54V55Z"/>
+    <path id="t" d="M0 11V0H76V11H75Q74 4 66 4H43V47Q43 53 52 54V55H24V54Q33 53 33 47V4H10Q2 4 1 11Z"/>
+    <path id="e" d="M125 118V117Q135 116 136 110L144 71Q146 65 139 64V63H195L194 74H193Q192 67 183 67H155L151 87H173Q180 87 182 83H183L180 95H179Q179 91 172 91H150L146 111Q146 114 151 114H172Q182 114 189 106H190L185 118Z"/>
+    <g id="letters">
+      <g transform="translate(22 0) skewX(-11)">
+        <path d="M74 2V15H73Q68 3 46 3C24 3 11 12 11 28S25 52 46 52Q66 52 75 40H76L73 52Q60 56 45 56C17 56 0 45 0 28S18 -1 46 -1Q60 -1 69 2Q72 3 73 1Z"/>
+        <path fill-rule="evenodd" d="M136 -1C162 -1 179 10 179 27S162 56 136 56S93 45 93 28S110 -1 136 -1ZM136 3C116 3 104 12 104 27S116 52 136 52S168 43 168 28S156 3 136 3Z"/>
+        <use href="#m" x="197"/>
+        <use href="#m" x="314"/>
+        <path d="M431 55V54Q440 53 440 47V8Q440 2 431 1V0H459V1Q450 2 450 8V47Q450 53 459 54V55Z"/>
+        <use href="#t" x="479"/>
+        <use href="#t" x="572"/>
+      </g>
+      <use href="#e" x="551" y="-63"/>
+      <use href="#e" x="638" y="-63"/>
+      <path transform="translate(432 -63)" d="M474 64L472 76H471C470 68 460 65 448 65C438 65 430 69 430 75C430 86 471 82 471 100C471 114 454 119 437 119Q421 119 411 115L413 101H414Q416 115 438 115C450 115 461 111 461 104C461 91 421 96 421 78C421 67 434 62 449 62Q457 62 468 65Q472 66 473 64Z"/>
+    </g>
+  </defs>
+  <use href="#letters" fill="#536aff" filter="url(#blur)" opacity=".65"/>
+  <use href="#letters" fill="url(#silver)"/>
+</svg>
