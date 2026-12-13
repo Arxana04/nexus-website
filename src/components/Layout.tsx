@@ -72,7 +72,7 @@ export function Navigation() {
       <a className="skip-link" href="#main-content" onClick={() => document.getElementById('main-content')?.focus({ preventScroll: true })}>Skip to content</a>
       <header className={scrolled ? 'site-header site-header--scrolled' : 'site-header'}>
         <div className="header-inner">
-          <Wordmark />
+          <Wordmark compact />
           <nav className="desktop-navigation" aria-label="Main navigation">
             {navigation.map(({ id, label }) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>{label}</a>)}
           </nav>
@@ -81,7 +81,7 @@ export function Navigation() {
         </div>
       </header>
       <dialog ref={drawer} id="mobile-navigation" className="mobile-navigation" aria-label="Site navigation" onClose={handleClose}>
-        <div className="mobile-navigation__header"><Wordmark onNavigate={() => navigateFromDrawer('home')} /><button className="icon-button" type="button" aria-label="Close navigation" autoFocus onClick={() => drawer.current?.close()}><X aria-hidden="true" /></button></div>
+        <div className="mobile-navigation__header"><Wordmark compact onNavigate={() => navigateFromDrawer('home')} /><button className="icon-button" type="button" aria-label="Close navigation" autoFocus onClick={() => drawer.current?.close()}><X aria-hidden="true" /></button></div>
         <nav aria-label="Main navigation">
           {navigation.map(({ id, label }, index) => <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined} onClick={() => navigateFromDrawer(id)}><span aria-hidden="true">0{index + 1}</span>{label}<ArrowUpRight size={22} aria-hidden="true" /></a>)}
         </nav>

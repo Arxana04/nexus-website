@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 118 802 454">
+<svg id="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="62 118 802 454">
   <title>NEXUS — Research, Space, Technology</title>
   <style>
+    #wordmark:target :is(.orbits, .particles, .signature) { display: none; }
     .orbits { fill: none; stroke-width: 3; }
     @media (max-width: 200px) {
       .signature { display: none; }

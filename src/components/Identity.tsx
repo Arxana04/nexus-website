@@ -14,12 +14,12 @@ export function AtomMark({ size = 33 }: { size?: number }) {
   )
 }
 
-export function NexusLogo() {
-  return <img src="/images/nexus-logo.svg" width="802" height="454" alt="NEXUS" />
-}
-
-export function Wordmark({ onNavigate }: { onNavigate?: () => void }) {
-  return <a className="wordmark" href="#home" onClick={onNavigate} aria-label="NEXUS home"><NexusLogo /></a>
+export function Wordmark({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
+  return (
+    <a className="wordmark" href="#home" onClick={onNavigate} aria-label="NEXUS home">
+      <img src={compact ? '/images/nexus-logo.svg#wordmark' : '/images/nexus-logo.svg'} width="802" height="454" alt="NEXUS" />
+    </a>
+  )
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
