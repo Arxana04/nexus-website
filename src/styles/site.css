@@ -168,7 +168,7 @@ section[id] { scroll-margin-top: var(--header); }
 }
 .hero-inner { position: relative; display: flex; min-height: 100%; align-items: center; }
 .hero-copy { position: relative; z-index: 2; width: 52%; margin-top: 24px; }
-.hero h1 { width: min(88%, 61svh, 540px); margin-bottom: 14px; animation: foreground-in .57s both .12s; }
+.hero h1 { width: min(88%, 550px); margin: 0 0 16px -1.7%; animation: foreground-in .57s both .12s; }
 .hero-tagline { color: var(--star); font: 530 clamp(23px, 2.48vw, 36px)/1.19 var(--title); letter-spacing: -.045em; animation: foreground-in .52s both .20s; }
 .hero-tagline em, .section h2 em { color: var(--accent); font-style: normal; }
 .hero-description { max-width: min(420px, 39vw); margin: 19px 0 0; color: var(--muted); font-size: clamp(14px, 1.22vw, 17px); line-height: 1.72; animation: foreground-in .48s both .26s; }

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 -12 482 179">
+  <title>NEXUS</title>
+  <defs>
+    <linearGradient id="silver" x2="0" y2="1">
+      <stop stop-color="#d8d4ff"/>
+      <stop offset=".48" stop-color="#fff"/>
+      <stop offset="1" stop-color="#f5f3ff"/>
+    </linearGradient>
+    <linearGradient id="orbit" gradientUnits="userSpaceOnUse" x1="105" y1="0" x2="434" y2="0">
+      <stop stop-color="#9875ef" stop-opacity=".45"/>
+      <stop offset=".28" stop-color="#fefaff"/>
+      <stop offset=".6" stop-color="#d7baff"/>
+      <stop offset=".87" stop-color="#fff"/>
+      <stop offset="1" stop-color="#c4a5ff"/>
+    </linearGradient>
+    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="240" y1="60" x2="390" y2="18">
+      <stop stop-color="#976be5" stop-opacity="0"/>
+      <stop offset=".64" stop-color="#d4b1ff"/>
+      <stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <filter id="blur" x="-.3" y="-.6" width="1.6" height="2.2" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <g id="letters" fill="url(#silver)">
+      <path d="M15 118V117Q24 116 26 108L36 70Q37 65 24 64V63H46L88 105L96 72Q98 65 89 64V63H111V64Q103 65 101 72L90 118H88L40 71L31 109Q29 116 40 117V118Z"/>
+      <path d="M125 118V117Q135 116 136 110L144 71Q146 65 139 64V63H195L194 74H193Q192 67 183 67H155L151 87H173Q180 87 182 83H183L180 95H179Q179 91 172 91H150L146 111Q146 114 151 114H172Q182 114 189 106H190L185 118Z"/>
+      <path d="M211 118V117Q218 116 224 111L250 90L233 69Q230 65 224 64V63H247V64Q239 65 243 70L256 86L276 69Q281 65 273 64V63H294V64Q287 65 280 71L259 88L278 112Q281 116 289 117V118H263V117Q272 116 268 111L253 93L232 111Q226 116 234 117V118Z"/>
+      <path d="M319 63H341V64Q334 65 333 71L328 98Q325 114 346 114Q369 114 373 97L380 71Q382 64 374 64V63H395V64Q387 65 386 71L379 99Q375 119 345 119Q314 119 319 97L324 71Q326 65 319 64Z"/>
+      <path d="M474 64L472 76H471C470 68 460 65 448 65C438 65 430 69 430 75C430 86 471 82 471 100C471 114 454 119 437 119Q421 119 411 115L413 101H414Q416 115 438 115C450 115 461 111 461 104C461 91 421 96 421 78C421 67 434 62 449 62Q457 62 468 65Q472 66 473 64Z"/>
+    </g>
+    <g id="trail">
+      <path fill="url(#tail)" d="M236 62Q334 19 390 16V19Q334 20 236 62"/>
+      <path fill="url(#orbit)" d="M389 16C514 20 353 107 220 142C141 162 85 153 111 124C88 153 148 158 219 139C353 105 507 22 389 19Z"/>
+    </g>
+    <path id="flare" d="M389  -10C390 16 391 16 417 18C391 19 390 20 389 60C388 20 387 19 361 18C387 16 388 16 389 -10Z"/>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .glint { animation: pulse 3s ease-in-out infinite alternate; }
+      @keyframes pulse { from { opacity: .5 } to { opacity: 1 } }
+    }
+  </style>
+  <g filter="url(#blur)" opacity=".45"><use href="#trail"/><use href="#letters"/></g>
+  <use href="#trail"/>
+  <use href="#letters"/>
+  <g class="glint" filter="url(#blur)" fill="#c29aff">
+    <circle cx="389" cy="18" r="7"/>
+    <use href="#flare" stroke="#c29aff" stroke-width="3"/>
+  </g>
+  <use href="#flare" fill="white"/>
+</svg>

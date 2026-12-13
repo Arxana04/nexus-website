@@ -1,7 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
-import { NexusLogo } from '../components/Identity'
 import { club } from '../content'
 import { useMedia, usePageVisible, useReducedMotion } from '../hooks'
 
@@ -125,7 +124,7 @@ export function Hero() {
       }} onPointerLeave={() => { pointer.current = { x: 0, y: 0 } }}>
         <div className="hero-inner container">
           <div className="hero-copy" ref={copy}>
-            <h1 id="hero-title"><NexusLogo /></h1>
+            <h1 id="hero-title"><img src="/images/nexus-hero.svg" width="482" height="179" alt="NEXUS" fetchPriority="high" /></h1>
             <p className="hero-tagline">Written in stars. <em>Built in code.</em></p>
             <p className="hero-description">Where cosmic curiosity meets human innovation. A community exploring the universe through science, engineering and technology.</p>
             <div className="hero-actions">
