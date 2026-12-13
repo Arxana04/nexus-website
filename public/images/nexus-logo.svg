@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 118 802 454">
+  <title>NEXUS — Research, Space, Technology</title>
+  <style>
+    .orbits { fill: none; stroke-width: 3; }
+    @media (max-width: 200px) {
+      .signature { display: none; }
+      .orbits { stroke-width: 6; }
+      .particles { stroke: #55baff; stroke-width: 6; }
+      .silver { stroke: white; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .north { animation: north 5s ease-in-out infinite alternate; }
+      .south { animation: south 6s ease-in-out infinite alternate; }
+      .silver { animation: east 5.5s ease-in-out infinite alternate; }
+    }
+    @keyframes north { to { transform: translate(-7px, -31px); } }
+    @keyframes south { to { transform: translate(32px, 4px); } }
+    @keyframes east { to { transform: translate(18px, 30px); } }
+  </style>
+  <defs>
+    <linearGradient id="sweep" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#35a8f8"/><stop offset=".4" stop-color="#44c0ff"/>
+      <stop offset=".7" stop-color="#5783db"/><stop offset="1" stop-color="#539ee6"/>
+    </linearGradient>
+    <linearGradient id="upper" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#42b3f7"/><stop offset="1" stop-color="#5488ce" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rise" href="#upper" y1="1" y2="0"/>
+    <linearGradient id="lower" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#4880d7" stop-opacity="0"/><stop offset=".6" stop-color="#428ee2"/>
+      <stop offset=".85" stop-color="#cfecff"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="diagonal" x1="0" y1="1" x2="0" y2="0">
+      <stop stop-color="white"/><stop offset=".4" stop-color="#f8fbff"/>
+      <stop offset=".76" stop-color="#3bbfff"/><stop offset="1" stop-color="#57baff"/>
+    </linearGradient>
+    <linearGradient id="tail">
+      <stop stop-color="#478ed1" stop-opacity="0"/><stop offset="1" stop-color="#57baff"/>
+    </linearGradient>
+  </defs>
+  <g class="orbits">
+    <path stroke="url(#upper)" d="M570 284 Q546 245 535 207"/>
+    <path stroke="white" d="M535 207 C485 43 652 152 722 326"/>
+    <path stroke="url(#lower)" d="M661 400 C800 570 911 593 817 428"/>
+    <path stroke="url(#tail)" d="M766 376 Q792 392 817 428"/>
+    <path stroke="url(#rise)" d="M472 554 Q459 542 486 482"/>
+    <path stroke="url(#diagonal)" d="M472 554 C558 597 894 318 854 210"/>
+    <path stroke="url(#tail)" d="M648 285 Q830 164 854 210"/>
+  </g>
+  <g fill="#fff">
+    <path d="M63 405V325H72 Q83 325 92 333L152 383V325H170V405H161 Q150 405 141 397L81 347V405Z"/>
+    <path d="M209 325H301V341H209Z M209 357H283V373H227V389H301V405H209Z"/>
+    <path d="M332 325H360L384 345L369 357Z M395 379L409 367L453 405H424Z"/>
+    <path fill="url(#sweep)" d="M332 405 Q429 288 641 287 Q454 298 360 405Z"/>
+    <path d="M489 325H507V381Q507 389 516 389H570Q579 389 579 381V325H597V381Q597 405 570 405H516Q489 405 489 381Z"/>
+    <path d="M627 341Q631 325 650 325H736V341Z M626 353H644Q646 357 652 357H712Q737 357 737 381Q737 405 712 405H626V389H711Q719 389 719 381Q719 373 711 373H652Q630 373 626 353Z"/>
+  </g>
+  <g class="signature">
+    <path stroke="#49adf1" stroke-width="2.5" d="M63 433H597"/>
+    <g fill="#fff" font-family="Arial, sans-serif" font-size="20" letter-spacing="5">
+      <text x="63" y="470" textLength="157" lengthAdjust="spacingAndGlyphs">RESEARCH</text>
+      <text x="249" y="470" textLength="96" lengthAdjust="spacingAndGlyphs">SPACE</text>
+      <text x="375" y="470" textLength="201" lengthAdjust="spacingAndGlyphs">TECHNOLOGY</text>
+    </g>
+    <circle cx="230" cy="464" r="3" fill="#47c5ff"/>
+    <circle cx="357" cy="464" r="3" fill="#47c5ff"/>
+  </g>
+  <g class="particles" fill="#42b3f7">
+    <circle class="north" cx="535" cy="207" r="10"/>
+    <circle class="south" cx="472" cy="554" r="11"/>
+    <circle class="silver" cx="817" cy="428" r="9" fill="white"/>
+  </g>
+</svg>

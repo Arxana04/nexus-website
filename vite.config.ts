@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
             '@type': 'Organization', name: club.name, url: site, email: club.email,
             description: 'A student-led space science and technology club.',
             sameAs: club.channels.length ? club.channels.map(({ url }) => url) : undefined,
-            logo: site ? new URL('nexus.svg', site).href : undefined,
+            logo: site ? new URL('images/nexus-logo.svg', site).href : undefined,
           }
           const confirmed = events.filter(({ status, startsAt, venue }) => status !== 'preview' && startsAt && venue)
           const graph = {

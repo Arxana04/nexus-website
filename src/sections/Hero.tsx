@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { CampusScene } from '../components/CampusScene'
+import { NexusLogo } from '../components/Identity'
 import { club } from '../content'
 import { useMedia, useReducedMotion } from '../hooks'
 
@@ -55,8 +56,7 @@ export function Hero() {
       <div className="hero-stage" ref={stage}>
         <div className="hero-inner container">
           <div className="hero-copy" ref={copy}>
-            <p className="hero-kicker"><Sparkles size={14} aria-hidden="true" /><span>Space / Science / Technology</span></p>
-            <h1 id="hero-title">NEXUS</h1>
+            <h1 id="hero-title"><NexusLogo /></h1>
             <p className="hero-tagline">Written in stars. <em>Built in code.</em></p>
             <p className="hero-description">Where cosmic curiosity meets human innovation. A community exploring the universe through science, engineering and technology.</p>
             <div className="hero-actions">
