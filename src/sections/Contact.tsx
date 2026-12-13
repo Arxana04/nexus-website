@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowUpRight, AudioLines, CircleAlert, Radio, Send } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -6,6 +6,8 @@ import * as z from 'zod/mini'
 import { club } from '../content'
 import { ArrowLink, SectionLabel } from '../components/Identity'
 import { Section } from '../components/Section'
+import { nexusBytes } from '../components/binary'
+import { usePageVisible, useReducedMotion } from '../hooks'
 
 const schema = z.object({
   name: z.string().check(z.trim(), z.minLength(1, 'Enter your full name.'), z.maxLength(100, 'Use 100 characters or fewer.')),
@@ -23,8 +25,29 @@ const fields = [
 ] as const
 
 function SignalDiagram() {
+  const diagram = useRef<HTMLDivElement>(null)
+  const [byte, setByte] = useState(0)
+  const reduced = useReducedMotion()
+  const visible = usePageVisible()
+
+  useEffect(() => {
+    if (reduced || !visible || !diagram.current) return
+    let timer: number | undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(timer)
+      if (entry.isIntersecting) {
+        timer = window.setInterval(() => setByte((value) => (value + 1) % nexusBytes.length), 3400)
+      }
+    })
+    observer.observe(diagram.current)
+    return () => {
+      clearInterval(timer)
+      observer.disconnect()
+    }
+  }, [reduced, visible])
+
   return (
-    <div className="signal-diagram" aria-hidden="true">
+    <div ref={diagram} className="signal-diagram" aria-hidden="true">
       <svg viewBox="0 0 340 210" fill="none">
         <defs><radialGradient id="signal-glow"><stop stopColor="var(--accent-strong)" stopOpacity=".34" /><stop offset="1" stopColor="var(--accent-strong)" stopOpacity="0" /></radialGradient></defs>
         <circle cx="140" cy="105" r="105" fill="url(#signal-glow)" />
@@ -38,7 +61,7 @@ function SignalDiagram() {
         <path d="M100 87a44 44 0 0 1 51-24m47 49a59 59 0 0 1-51 51" stroke="var(--accent)" strokeOpacity=".66" />
       </svg>
       <Radio className="signal-icon" size={25} />
-      <span>01001110</span>
+      <span>{nexusBytes[byte]}</span>
     </div>
   )
 }

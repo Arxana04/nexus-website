@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { usePageVisible, useReducedMotion } from '../hooks'
+import { binaryValue } from './binary'
 
 const clusters = [
   { x: .12, y: .22, scale: 1, points: [[-52, 27], [-30, -10], [8, -15], [27, 13], [63, 5], [78, -26]], edges: [[0, 1], [0, 2], [1, 2], [2, 3], [3, 4], [4, 5]] },
@@ -8,7 +9,6 @@ const clusters = [
   { x: .95, y: .72, scale: .9, points: [[-72, 31], [-38, -12], [-7, 12], [18, -20], [46, -5]], edges: [[0, 1], [1, 2], [1, 3], [2, 3], [3, 4]] },
   { x: .55, y: .39, scale: .6, points: [[-45, 20], [-16, -9], [15, -13], [26, 19], [54, 37]], edges: [[0, 1], [1, 2], [2, 3], [3, 4]] },
 ]
-const code = '01001110 01000101 01011000 01010101 01010011'
 
 function seededRandom(seed: number) {
   return () => {
@@ -29,7 +29,10 @@ export function Atmosphere() {
 
     const random = seededRandom(1526)
     const stars = Array.from({ length: 345 }, () => ({ x: random(), y: random(), size: random(), depth: random(), phase: random() * Math.PI * 2 }))
-    const digits = Array.from({ length: 34 }, (_, index) => ({ x: random(), y: random(), phase: random(), text: index % 7 === 0 ? code.split(' ')[index / 7 % 5] : index % 3 === 0 ? '10' : String(index % 2) }))
+    const digits = Array.from({ length: 34 }, () => ({
+      x: random(), y: random(), phase: random(),
+    }))
+    const started = performance.now()
     let width = 0
     let height = 0
     let timer = 0
@@ -39,9 +42,9 @@ export function Atmosphere() {
 
     function draw(time: number) {
       if (!ctx) return
-      const t = reducedMotion ? 0 : time / 1000
+      const t = reducedMotion ? 0 : Math.max(0, time - started) / 1000
       const scroll = reducedMotion ? 0 : window.scrollY
-      const compact = width < 760
+      const compact = width <= 760
       const parallax = reducedMotion ? 0 : scroll % (height * 4)
 
       ctx.clearRect(0, 0, width, height)
@@ -61,11 +64,12 @@ export function Atmosphere() {
       for (const [index, cluster] of clusters.entries()) {
         const scale = cluster.scale * (compact ? .57 : 1.16)
         const offsetX = cluster.x * width + x * 9
-        const offsetY = (cluster.y * height - parallax * .14 + height) % height + y * 8
+        const skyY = compact && index === 1 ? .89 : cluster.y
+        const offsetY = (skyY * height - parallax * .14 + height) % height + y * 8
         const points = cluster.points.map(([px, py]) => [offsetX + px * scale, offsetY + py * scale])
-        const pulse = Math.sin(t * .42 + index * 1.5)
-        ctx.strokeStyle = `rgba(215,229,255,${.23 + prominence + pulse * .08})`
-        ctx.lineWidth = .65
+        const pulse = .5 + .5 * Math.sin(t * (.88 + index * .062) + index * 1.7)
+        ctx.strokeStyle = `rgba(200,222,255,${.18 + prominence + pulse * .33})`
+        ctx.lineWidth = .8
         ctx.beginPath()
         for (const [from, to] of cluster.edges) {
           ctx.moveTo(points[from][0], points[from][1])
@@ -73,27 +77,44 @@ export function Atmosphere() {
         }
         ctx.stroke()
         for (const [point, [px, py]] of points.entries()) {
+          const major = point % 3 === 0
+          const radius = (major ? 1.65 : 1.05) * (1 + .32 * pulse)
+          const halo = ctx.createRadialGradient(px, py, 0, px, py, radius * 5)
+          halo.addColorStop(0, `rgba(143,186,255,${.16 + .42 * pulse})`)
+          halo.addColorStop(.45, `rgba(103,153,255,${.04 + .10 * pulse})`)
+          halo.addColorStop(1, 'rgba(103,153,255,0)')
+          ctx.fillStyle = halo
+          ctx.fillRect(px - radius * 5, py - radius * 5, radius * 10, radius * 10)
           ctx.beginPath()
-          ctx.fillStyle = point % 3 === 0 ? 'rgba(243,248,255,.85)' : 'rgba(193,210,240,.57)'
-          ctx.arc(px, py, point % 3 === 0 ? 1.8 : 1.1, 0, Math.PI * 2)
+          ctx.fillStyle = `rgba(231,242,255,${(major ? .7 : .47) + pulse * .28})`
+          ctx.arc(px, py, radius, 0, Math.PI * 2)
           ctx.fill()
         }
       }
 
       ctx.font = `400 ${compact ? 9 : 11}px "JetBrains Mono", monospace`
       const entry = Math.min(1, scroll / Math.max(1, height))
-      for (const [index, digit] of digits.slice(0, compact ? 13 : digits.length).entries()) {
+      const digitCount = compact ? 13 : digits.length
+      for (let index = 0; index < digitCount; index++) {
+        const digit = digits[index]
         const drift = Math.sin(t * .17 + digit.phase * 8)
         const dx = digit.x * width + drift * (5 + 12 * entry)
         const dy = (digit.y * height - parallax * .07 + height) % height + drift * 7
-        const alpha = .24 + digit.phase * .34 - entry * .15
+        const alpha = .31 + digit.phase * .31 - entry * .14
         if (entry > .65 && entry < 1 && index % 2 === 0) {
           ctx.fillStyle = `rgba(126,157,220,${alpha})`
           for (let part = 0; part < 4; part++) ctx.fillRect(dx + part * 3 + drift * part * 3, dy - part * 3, 1, 1)
         } else {
-          const value = digit.text.length === 1 && Math.floor(t / 6 + digit.phase) % 2 ? String(1 - Number(digit.text)) : digit.text
-          ctx.fillStyle = `rgba(110,139,204,${alpha})`
-          ctx.fillText(value, dx, dy)
+          const period = 2.6 + digit.y * 2
+          const cycle = t / period + digit.phase * .85
+          const step = Math.floor(cycle)
+          const fade = Math.max(0, 1 - (1 - cycle + step) * period / .38)
+          ctx.fillStyle = `rgba(120,151,224,${alpha * (1 - fade)})`
+          ctx.fillText(binaryValue(index, step), dx, dy)
+          if (fade > 0) {
+            ctx.fillStyle = `rgba(120,151,224,${alpha * fade})`
+            ctx.fillText(binaryValue(index, step + 1), dx, dy)
+          }
         }
       }
     }
@@ -106,7 +127,7 @@ export function Atmosphere() {
       element.width = width * dpr
       element.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      draw(0)
+      draw(performance.now())
     }
 
     function tick(now: number) {
