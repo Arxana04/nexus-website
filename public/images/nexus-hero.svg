@@ -6,18 +6,6 @@
       <stop offset=".48" stop-color="#fff"/>
       <stop offset="1" stop-color="#f5f3ff"/>
     </linearGradient>
-    <linearGradient id="orbit" gradientUnits="userSpaceOnUse" x1="105" y1="0" x2="434" y2="0">
-      <stop stop-color="#9875ef" stop-opacity=".45"/>
-      <stop offset=".28" stop-color="#fefaff"/>
-      <stop offset=".6" stop-color="#d7baff"/>
-      <stop offset=".87" stop-color="#fff"/>
-      <stop offset="1" stop-color="#c4a5ff"/>
-    </linearGradient>
-    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="240" y1="60" x2="390" y2="18">
-      <stop stop-color="#976be5" stop-opacity="0"/>
-      <stop offset=".64" stop-color="#d4b1ff"/>
-      <stop offset="1" stop-color="#fff"/>
-    </linearGradient>
     <filter id="blur" x="-.3" y="-.6" width="1.6" height="2.2" color-interpolation-filters="sRGB">
       <feGaussianBlur stdDeviation="4"/>
     </filter>
@@ -28,10 +16,6 @@
       <path d="M319 63H341V64Q334 65 333 71L328 98Q325 114 346 114Q369 114 373 97L380 71Q382 64 374 64V63H395V64Q387 65 386 71L379 99Q375 119 345 119Q314 119 319 97L324 71Q326 65 319 64Z"/>
       <path d="M474 64L472 76H471C470 68 460 65 448 65C438 65 430 69 430 75C430 86 471 82 471 100C471 114 454 119 437 119Q421 119 411 115L413 101H414Q416 115 438 115C450 115 461 111 461 104C461 91 421 96 421 78C421 67 434 62 449 62Q457 62 468 65Q472 66 473 64Z"/>
     </g>
-    <g id="trail">
-      <path fill="url(#tail)" d="M236 62Q334 19 390 16V19Q334 20 236 62"/>
-      <path fill="url(#orbit)" d="M389 16C514 20 353 107 220 142C141 162 85 153 111 124C88 153 148 158 219 139C353 105 507 22 389 19Z"/>
-    </g>
     <path id="flare" d="M389  -10C390 16 391 16 417 18C391 19 390 20 389 60C388 20 387 19 361 18C387 16 388 16 389 -10Z"/>
   </defs>
   <style>
@@ -40,8 +24,7 @@
       @keyframes pulse { from { opacity: .5 } to { opacity: 1 } }
     }
   </style>
-  <g filter="url(#blur)" opacity=".45"><use href="#trail"/><use href="#letters"/></g>
-  <use href="#trail"/>
+  <g filter="url(#blur)" opacity=".45"><use href="#letters"/></g>
   <use href="#letters"/>
   <g class="glint" filter="url(#blur)" fill="#c29aff">
     <circle cx="389" cy="18" r="7"/>
