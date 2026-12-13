@@ -1,6 +1,5 @@
-import { CalendarDays, CodeXml, Handshake, Megaphone, MessagesSquare, Orbit, PenTool, Telescope, Truck, Wallet } from 'lucide-react'
+import { CalendarDays, CodeXml, Handshake, Megaphone, MessagesSquare, Orbit, PenTool, Telescope, Truck, Wallet } from './components/Icons'
 import { SectionLabel } from './components/Identity'
-import { renderPage } from './renderPage'
 import './styles/committees.css'
 
 const committees = [
@@ -15,7 +14,7 @@ const committees = [
   { name: 'Events Committee 26–27', icon: CalendarDays },
 ]
 
-function Committees() {
+export function Committees() {
   return (
     <div className="container committee-page">
       <SectionLabel>NEXUS / Club directory</SectionLabel>
@@ -36,5 +35,3 @@ function Committees() {
     </div>
   )
 }
-
-renderPage(<Committees />, 'committees')

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Network, Rows3, UserRound } from 'lucide-react'
+import { Network, Rows3, UserRound } from '../components/Icons'
 import { members, teams } from '../content'
 import type { Member } from '../content'
 import { ArrowLink, AtomMark, SectionLabel } from '../components/Identity'

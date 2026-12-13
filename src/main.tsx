@@ -1,4 +1,6 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './styles/site.css'
 import { App } from './App'
-import { renderPage } from './renderPage'
 
-renderPage(<App />, 'home')
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

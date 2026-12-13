@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, CalendarDays, MapPin, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, MapPin, X } from '../components/Icons'
 import { events, eventCategories } from '../content'
 import type { ClubEvent } from '../content'
 import { SectionLabel } from '../components/Identity'

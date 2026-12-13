@@ -1,6 +1,6 @@
 # NEXUS
 
-NEXUS is a student-led space science and technology club. This site uses React, TypeScript, Vite, Tailwind CSS, Canvas 2D, Three.js, React Three Fiber and GSAP ScrollTrigger.
+NEXUS is a student-led space science and technology club. React and React DOM are the only direct runtime dependencies. Both pages use the same React entry point. TypeScript and Vite handle development and production builds. The site uses native WebGL 2, Canvas 2D, CSS, SVG and browser form APIs.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm run preview
 
 ## Update the site
 
-Club information, events, contact channels and public member profiles live in [src/content.ts](src/content.ts). The draft club statement and labeled example events can be replaced with approved copy. Use ISO 8601 timestamps with an offset for confirmed dates, and an IANA time zone for display. Registration links and countdowns appear only for configured upcoming events. Add approved photographs and imagery under `public/images/`. The nebula and sample event covers are generated illustrations. The static binary satellite was captured from the [Three.js scene](src/components/SatelliteScene.tsx).
+Club information, events, contact channels and public member profiles live in [src/content.ts](src/content.ts). The draft club statement and labeled example events can be replaced with approved copy. Use ISO 8601 timestamps with an offset for confirmed dates, and an IANA time zone for display. Registration links and countdowns appear only for configured upcoming events. Add approved photographs and imagery under `public/images/`. The nebula and sample event covers are generated illustrations. The [satellite scene](src/components/SatelliteScene.tsx) uses a static WebP fallback. The local fonts and their licenses are under `public/fonts/`.
 
 Official contact details, recruitment, the privacy policy and member profiles become visible when configured. Use an active recruitment URL in `recruitingUrl` when the club is accepting applications.
 

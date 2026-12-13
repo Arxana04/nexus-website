@@ -1,22 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowUpRight, AudioLines, CircleAlert, Radio, Send } from 'lucide-react'
-import { useForm } from 'react-hook-form'
-import * as z from 'zod/mini'
+import { ArrowUpRight, AudioLines, CircleAlert, Radio, Send } from '../components/Icons'
 import { club } from '../content'
 import { ArrowLink, SectionLabel } from '../components/Identity'
 import { Section } from '../components/Section'
 import { nexusBytes } from '../components/binary'
 import { usePageVisible, useReducedMotion } from '../hooks'
 
-const schema = z.object({
-  name: z.string().check(z.trim(), z.minLength(1, 'Enter your full name.'), z.maxLength(100, 'Use 100 characters or fewer.')),
-  email: z.pipe(z.string().check(z.trim(), z.maxLength(254, 'Use 254 characters or fewer.')), z.email('Enter a valid email address.')),
-  subject: z.string().check(z.trim(), z.minLength(1, 'Enter a subject.'), z.maxLength(120, 'Use 120 characters or fewer.')),
-  message: z.string().check(z.trim(), z.minLength(1, 'Enter a message.'), z.maxLength(2000, 'Use 2,000 characters or fewer.')),
-})
+type Message = { name: string; email: string; subject: string; message: string }
+type Errors = Partial<Record<keyof Message, string>>
 
-type Message = z.infer<typeof schema>
+function validate(message: Message, form: HTMLFormElement) {
+  const errors: Errors = {}
+  const email = form.elements.namedItem('email') as HTMLInputElement
+  if (!message.name) errors.name = 'Enter your full name.'
+  if (!email.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(message.email)) errors.email = 'Enter a valid email address.'
+  if (!message.subject) errors.subject = 'Enter a subject.'
+  if (!message.message) errors.message = 'Enter a message.'
+  for (const key of Object.keys(message) as (keyof Message)[]) {
+    const field = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement
+    if (message[key].length > field.maxLength) errors[key] = 'Use ' + field.maxLength + ' characters or fewer.'
+  }
+  return errors
+}
+
+function readMessage(form: HTMLFormElement): Message {
+  const data = new FormData(form)
+  const value = (key: keyof Message) => String(data.get(key) ?? '').trim()
+  return { name: value('name'), email: value('email'), subject: value('subject'), message: value('message') }
+}
+
 const endpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim()
 const fields = [
   { id: 'name', label: 'Full name', placeholder: 'Your name', autoComplete: 'name', max: 100 },
@@ -68,15 +80,29 @@ function SignalDiagram() {
 
 function ContactForm() {
   const [result, setResult] = useState<'demo' | 'error' | 'success' | null>(null)
-  const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<Message>({ resolver: zodResolver(schema) })
+  const [errors, setErrors] = useState<Errors>({})
+  const [isSubmitting, setSubmitting] = useState(false)
 
-  async function submit(message: Message) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (isSubmitting) return
+    const form = event.currentTarget
+    const message = readMessage(form)
+    const issues = validate(message, form)
     setResult(null)
+    setErrors(issues)
+    const first = Object.keys(issues)[0]
+    if (first) {
+      const field = form.elements.namedItem(first)
+      if (field instanceof HTMLElement) field.focus()
+      return
+    }
     if (!endpoint) {
       setResult('demo')
       return
     }
 
+    setSubmitting(true)
     try {
       const url = new URL(endpoint, window.location.origin)
       if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid contact endpoint.')
@@ -86,27 +112,32 @@ function ContactForm() {
       })
       if (!response.ok || (await response.json()).received !== true) throw new Error('Unconfirmed delivery.')
       setResult('success')
-      reset()
+      form.reset()
     } catch {
       setResult('error')
+    } finally {
+      setSubmitting(false)
     }
   }
 
   return (
-    <form className="contact-form" noValidate onSubmit={handleSubmit(submit, () => setResult(null))}>
+    <form className="contact-form" noValidate onSubmit={submit} onInput={({ currentTarget }) => {
+      setResult(null)
+      if (Object.keys(errors).length) setErrors(validate(readMessage(currentTarget), currentTarget))
+    }}>
       {!endpoint && <div className="demo-note" id="form-demo"><CircleAlert size={15} aria-hidden="true" />Demo form. Messages stay on this page.</div>}
       <div className="form-fields">
         {fields.map(({ id, label, placeholder, max, ...options }) => (
           <div className={'form-field form-field--' + id} key={id}>
             <label htmlFor={'contact-' + id}>{label}</label>
-            <input id={'contact-' + id} type={id === 'email' ? 'email' : 'text'} required maxLength={max} placeholder={placeholder} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? id + '-error' : undefined} {...options} {...register(id)} />
-            {errors[id] && <p className="field-error" id={id + '-error'}>{errors[id]?.message}</p>}
+            <input id={'contact-' + id} type={id === 'email' ? 'email' : 'text'} required maxLength={max} placeholder={placeholder} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? id + '-error' : undefined} {...options} name={id} />
+            {errors[id] && <p className="field-error" id={id + '-error'}>{errors[id]}</p>}
           </div>
         ))}
         <div className="form-field form-field--message">
           <label htmlFor="contact-message">Message</label>
-          <textarea id="contact-message" rows={5} required maxLength={2000} placeholder="Tell us what you’d like to explore." aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined} {...register('message')} />
-          {errors.message && <p className="field-error" id="message-error">{errors.message.message}</p>}
+          <textarea id="contact-message" rows={5} required maxLength={2000} placeholder="Tell us what you’d like to explore." aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined} name="message" />
+          {errors.message && <p className="field-error" id="message-error">{errors.message}</p>}
         </div>
       </div>
       <div className="form-submit">

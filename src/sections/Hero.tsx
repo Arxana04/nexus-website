@@ -1,6 +1,6 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight } from '../components/Icons'
 import { club } from '../content'
 import { useMedia, usePageVisible, useReducedMotion } from '../hooks'
 
@@ -11,17 +11,6 @@ class SceneBoundary extends Component<{ children: ReactNode; onError: () => void
   static getDerivedStateFromError() { return { failed: true } }
   componentDidCatch() { this.props.onError() }
   render() { return this.state.failed ? null : this.props.children }
-}
-
-function canRenderScene() {
-  try {
-    const canvas = document.createElement('canvas')
-    const context = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true })
-    context?.getExtension('WEBGL_lose_context')?.loseContext()
-    return Boolean(context)
-  } catch {
-    return false
-  }
 }
 
 function OrbitalGuides() {
@@ -53,21 +42,13 @@ export function Hero() {
   const scrollCue = useRef<HTMLAnchorElement>(null)
   const progress = useRef(0)
   const pointer = useRef({ x: 0, y: 0 })
-  const [webgl, setWebgl] = useState(false)
   const [ready, setReady] = useState(false)
   const [nearby, setNearby] = useState(true)
   const reduced = useReducedMotion()
   const compact = useMedia('(max-width: 760px)')
   const visible = usePageVisible()
 
-  const onReady = useCallback(() => setReady(true), [])
-  const onSceneError = useCallback(() => { setReady(false); setWebgl(false) }, [])
-
-  useEffect(() => {
-    if (reduced) { setReady(false); return }
-    const timer = window.setTimeout(() => setWebgl(canRenderScene()), 75)
-    return () => clearTimeout(timer)
-  }, [reduced])
+  const onSceneError = useCallback(() => setReady(false), [])
 
   useEffect(() => {
     const element = stage.current
@@ -77,50 +58,52 @@ export function Hero() {
     return () => io.disconnect()
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const element = stage.current!
+    const hero = element.parentElement!
     if (!ready || reduced) return
-    const element = stage.current
-    if (!element) return
-    let disposed = false
-    let cleanup: (() => void) | undefined
-    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (disposed) return
-      gsap.registerPlugin(ScrollTrigger)
-      // Preserve a deep-linked section when the lazy hero adds its scroll distance.
-      const target = document.getElementById(location.hash.slice(1))
-      const anchored = target?.matches('.section') && Math.abs(target.getBoundingClientRect().top) < 130
-      const handle = gsap.context(() => {
-        const timeline = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: element, pin: true, start: 'top top',
-            end: () => '+=' + Math.round(window.innerHeight * (compact ? 1.05 : 1.7)),
-            anticipatePin: 1, scrub: .45, invalidateOnRefresh: true,
-          },
-          onUpdate: () => { progress.current = timeline.progress() },
-        })
-        timeline.to(copy.current, { autoAlpha: 0, y: -82, duration: .32 }, 0)
-          .to(scrollCue.current, { autoAlpha: 0, duration: .18 }, 0)
-          .to(visual.current, { xPercent: compact ? 0 : -39, yPercent: compact ? -64 : -5, duration: .55 }, .16)
-          .to(visual.current, { opacity: .30, duration: .38 }, .62)
-          .fromTo(continuation.current, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: .21 }, .72)
-          .to({}, { duration: .07 })
-      }, element)
-      if (anchored) {
-        ScrollTrigger.refresh()
-        target?.scrollIntoView({ behavior: 'instant' })
-      }
-      cleanup = () => handle.revert()
-    }).catch(onSceneError)
-    return () => { disposed = true; cleanup?.(); progress.current = 0 }
-  }, [compact, onSceneError, ready, reduced])
 
-  useEffect(() => {
-    const element = visual.current
-    if (!element || !webgl) return
-    element.addEventListener('webglcontextlost', onSceneError, true)
-    return () => element.removeEventListener('webglcontextlost', onSceneError, true)
-  }, [onSceneError, webgl])
+    // A sticky stage and a spacer supply the scroll distance without reparenting React nodes.
+    const target = document.getElementById(location.hash.slice(1))
+    const anchored = target?.matches('.section') && Math.abs(target.getBoundingClientRect().top) < 130
+    hero.classList.add('hero--animated')
+    if (anchored) target?.scrollIntoView({ behavior: 'instant' })
+    let frame = 0
+    function update() {
+      frame = 0
+      const distance = hero.offsetHeight - element.offsetHeight
+      const p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / Math.max(1, distance)))
+      progress.current = p
+      const span = (start: number, duration: number) => Math.min(1, Math.max(0, (p - start) / duration))
+      const fade = span(0, .32)
+      const move = span(.16, .55)
+      const reveal = span(.72, .21)
+      function style(node: HTMLElement, opacity: number, transform = '') {
+        node.style.opacity = String(opacity)
+        node.style.visibility = opacity > 0 ? 'visible' : 'hidden'
+        node.style.transform = transform
+      }
+      style(copy.current!, 1 - fade, 'translateY(' + (-82 * fade) + 'px)')
+      style(scrollCue.current!, 1 - span(0, .18))
+      style(visual.current!, 1 - .7 * span(.62, .38),
+        'translate(' + (compact ? 0 : -39 * move) + '%, ' + ((compact ? -64 : -5) * move) + '%)')
+      style(continuation.current!, reveal, 'translateY(' + (32 * (1 - reveal)) + 'px)')
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+      progress.current = 0
+      hero.classList.remove('hero--animated')
+      for (const ref of [copy, scrollCue, visual, continuation]) ref.current?.removeAttribute('style')
+    }
+  }, [compact, ready, reduced])
 
   return (
     <section className="hero" id="home" aria-labelledby="hero-title" tabIndex={-1}>
@@ -147,7 +130,7 @@ export function Hero() {
               <OrbitalGuides />
               <img className={'satellite-fallback' + (ready && !reduced ? ' satellite-fallback--hidden' : '')} src="/images/satellite.webp" width="700" height="700" alt="" fetchPriority="high" />
               <div className={'hero-canvas' + (ready ? ' hero-canvas--ready' : '')}>
-                {webgl && !reduced && <SceneBoundary onError={onSceneError}><Suspense fallback={null}><SatelliteScene progress={progress} pointer={pointer} compact={compact} active={visible && nearby} onReady={onReady} /></Suspense></SceneBoundary>}
+                {!reduced && <SceneBoundary onError={onSceneError}><Suspense fallback={null}><SatelliteScene progress={progress} pointer={pointer} compact={compact} active={visible && nearby} onReady={setReady} /></Suspense></SceneBoundary>}
               </div>
             </div>
           </div>

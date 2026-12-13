@@ -1,4 +1,4 @@
-import { MoveUpRight } from 'lucide-react'
+import { MoveUpRight } from './Icons'
 import type { ReactNode } from 'react'
 
 export function AtomMark({ size = 33 }: { size?: number }) {

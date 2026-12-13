@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Crosshair } from 'lucide-react'
+import { Crosshair } from '../components/Icons'
 import { club, disciplines } from '../content'
 import { AtomMark, SectionLabel } from '../components/Identity'
 import { Section } from '../components/Section'

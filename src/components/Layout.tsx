@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Menu, X } from './Icons'
 import { club, navigation } from '../content'
 import type { SectionId } from '../content'
 import { ArrowLink, Wordmark } from './Identity'

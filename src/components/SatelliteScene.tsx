@@ -1,149 +1,137 @@
-import { useBinarySatellite } from './BinarySatellite'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer } from '@react-three/drei'
-import { Curve, Group, MathUtils, Mesh, MeshBasicMaterial, TubeGeometry, Vector3 } from 'three'
-
-const angles = [-.12, Math.PI / 3 - .12, -Math.PI / 3 - .12]
-const shades = ['#bfd4fa', '#e0ebfb', '#a9c0f2']
-const TAU = Math.PI * 2
-
-class Ellipse extends Curve<Vector3> {
-  constructor(private readonly major: number, private readonly minor: number) { super() }
-
-  getPoint(t: number, target = new Vector3()) {
-    const angle = t * TAU
-    return target.set(this.major * Math.cos(angle), this.minor * Math.sin(angle), 0)
-  }
-}
+import { createSatellite } from './satelliteRenderer'
 
 interface SceneProps {
   progress: RefObject<number>
   pointer: RefObject<{ x: number; y: number }>
   active: boolean
   compact: boolean
-  onReady: () => void
+  onReady: (ready: boolean) => void
 }
 
-function Satellite({ progress, pointer, compact, onReady }: SceneProps) {
-  const model = useRef<Group>(null)
-  const rings = useRef<(Group | null)[]>([])
-  const bodies = useRef<(Mesh | null)[]>([])
-  const guide = useRef<(MeshBasicMaterial | null)[]>([])
-  const satellite = useBinarySatellite(compact)
-  const sun = useRef<Mesh>(null)
-
-  const emitted = useRef(false)
-  const elapsed = useRef(0)
-  const ringPath = useMemo(() => new Ellipse(2.72, 1.02), [])
-  const segments = compact ? 100 : 192
-  const guideGeometry = useMemo(() => new TubeGeometry(ringPath, segments, .014, 6, true), [ringPath, segments])
-
-  useEffect(() => () => guideGeometry.dispose(), [guideGeometry])
-
-  useFrame(({ camera, gl }, delta) => {
-    const root = model.current
-    if (!root) return
-    const p = progress.current
-    const push = MathUtils.smoothstep(p, .03, .46)
-    const expand = MathUtils.smoothstep(p, .34, .74)
-    const settle = MathUtils.smoothstep(p, .65, .9)
-    const exit = MathUtils.smoothstep(p, .88, 1)
-    const time = elapsed.current += Math.min(delta, .06)
-
-    root.rotation.y = MathUtils.damp(root.rotation.y, .08 + Math.sin(time * .2) * .08 + pointer.current.x * .95 * (1 - push) + push * .76 - settle * .83, 6, delta)
-    root.rotation.x = MathUtils.damp(root.rotation.x, -.05 + Math.sin(time * .24) * .075 + pointer.current.y * .63 * (1 - push) + expand * .38, 6, delta)
-    root.rotation.z = Math.sin(time * .14) * .045
-    root.position.y = Math.sin(time * .8) * .10 + settle * .18
-    root.scale.setScalar(1 - exit * .38)
-    camera.position.z = 10.4 - push * 1.4 + settle * 3.2
-    satellite.update(time, expand, gl.domElement.height)
-    for (const [index, angle] of angles.entries()) {
-      const group = rings.current[index]
-      const body = bodies.current[index]
-      const orbit = guide.current[index]
-      if (!group || !body || !orbit) continue
-      group.rotation.z = angle * (1 - expand) + expand * (-.11 + (index - 1) * .05)
-      group.rotation.x = [.30, -.27, .29][index] * (1 - expand) + expand * [.01, .13, -.10][index]
-      group.position.z = [.14, -.05, -.14][index] * (1 - expand)
-      group.scale.setScalar(1 + expand * (-.38 + index * .24))
-      orbit.opacity = expand * .72
-      const phase = time * (.22 + index * .08) + index * 1.75 + p * 2.4
-      ringPath.getPoint((phase % TAU) / TAU, body.position)
-      const radius = expand * [.09, .22, .13][index]
-      body.scale.setScalar(radius)
-    }
-
-    sun.current?.scale.setScalar(expand * (.69 + Math.sin(time * 1.12) * .015))
-    if (!emitted.current) {
-      emitted.current = true
-      queueMicrotask(onReady)
-    }
-  })
-
-  return (
-    <>
-      <Environment resolution={compact ? 128 : 256} frames={1} environmentIntensity={.93}>
-        <color attach="background" args={['#0a1223']} />
-        <Lightformer form="rect" intensity={7} color="#f3f7ff" position={[-3, 5, 5]} rotation={[.1, -.17, -.52]} scale={[7, 2, 1]} />
-        <Lightformer form="rect" intensity={4.3} color="#99b7ff" position={[4, -3, 3]} rotation={[0, -.55, .6]} scale={[2, 6, 1]} />
-        <Lightformer form="rect" intensity={5} color="#dce9fc" position={[-5, -3, .5]} rotation={[0, Math.PI / 2, .5]} scale={[4, 1.3, 1]} />
-        <Lightformer form="rect" intensity={3.8} color="#aebdff" position={[1, 1, -5]} rotation={[0, Math.PI, .6]} scale={[5, 2.5, 1]} />
-      </Environment>
-      <ambientLight color="#a8bcdf" intensity={.55} />
-      <directionalLight color="#e6efff" position={[-4, 4, 4]} intensity={2.3} />
-      <pointLight color="#90b2ff" position={[4, -2, 1]} intensity={20} distance={12} />
-      <group ref={model}>
-        {satellite.model}
-        {angles.map((angle, index) => (
-          <group key={angle} ref={(value) => { rings.current[index] = value }}>
-            <mesh geometry={guideGeometry}><meshBasicMaterial ref={(value) => { guide.current[index] = value }} color={shades[index]} transparent depthWrite={false} /></mesh>
-            <mesh ref={(value) => { bodies.current[index] = value }}>
-              <sphereGeometry args={[1, compact ? 16 : 32, compact ? 12 : 24]} />
-              <meshStandardMaterial color={shades[index]} metalness={.63} roughness={.32} emissive={shades[index]} emissiveIntensity={.86} />
-            </mesh>
-          </group>
-        ))}
-        <mesh ref={sun}>
-          <sphereGeometry args={[1, compact ? 32 : 64, compact ? 24 : 48]} />
-          <meshPhysicalMaterial emissiveIntensity={3.7} color="#c1d0e5" metalness={.67} roughness={.24} clearcoat={.8} clearcoatRoughness={.15} emissive="#669ffd" />
-        </mesh>
-      </group>
-    </>
-  )
+function smooth(value: number, start: number, end: number) {
+  const t = Math.max(0, Math.min(1, (value - start) / (end - start)))
+  return t * t * (3 - 2 * t)
 }
 
-function FrameBudget({ active, compact }: Pick<SceneProps, 'active' | 'compact'>) {
-  const invalidate = useThree((state) => state.invalidate)
+function drawPlanets(ctx: CanvasRenderingContext2D, time: number, progress: number, expand: number) {
+  ctx.clearRect(0, 0, 680, 680)
+  if (!expand) return
+  ctx.save()
+  ctx.translate(340, 340)
+  ctx.rotate(-.16)
+  ctx.globalAlpha = expand
+  const zoom = 1 - .38 * smooth(progress, .88, 1)
+  ctx.scale(zoom, zoom)
+
+  function sphere(x: number, y: number, radius: number, color: string) {
+    const gradient = ctx.createRadialGradient(x - radius * .35, y - radius * .4, 0, x, y, radius)
+    gradient.addColorStop(0, '#fff')
+    gradient.addColorStop(.5, color)
+    gradient.addColorStop(1, '#4a68ad')
+    ctx.fillStyle = gradient
+    ctx.beginPath()
+    ctx.arc(x, y, radius, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  for (const [i, radius] of [135, 207, 290].entries()) {
+    const tilt = .32 + .04 * i
+    ctx.strokeStyle = '#c0d6ffa8'
+    ctx.lineWidth = 1.6
+    ctx.beginPath()
+    ctx.ellipse(0, 0, radius, radius * tilt, 0, 0, Math.PI * 2)
+    ctx.stroke()
+    const phase = time * (.22 + i * .08) + i * 1.75 + progress * 2.4
+    sphere(radius * Math.cos(phase), radius * tilt * Math.sin(phase), [12, 23, 16][i], ['#bfd4fa', '#e0ebfb', '#90adf2'][i])
+  }
+  ctx.shadowColor = '#769fff'
+  ctx.shadowBlur = 40
+  sphere(0, 0, 59 * expand, '#daeaff')
+  ctx.restore()
+}
+
+export default function SatelliteScene({ progress, pointer, active, compact, onReady }: SceneProps) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const planets = useRef<HTMLCanvasElement>(null)
+  const render = useRef<((now: number) => void) | null>(null)
+
+  useEffect(() => {
+    const element = canvas.current!
+    const overlay = planets.current!
+    const gl = element.getContext('webgl2', { alpha: true, antialias: !compact, powerPreference: 'low-power' })
+    const ctx = overlay.getContext('2d')
+    if (!gl || !ctx) return
+    let scene: ReturnType<typeof createSatellite> | undefined
+    let time = 0, previous = 0, pitch = 0, yaw = 0
+
+    function draw(now: number) {
+      if (!scene || !ctx) return
+      const dt = Math.min(.06, (now - previous) / 1000)
+      previous = now
+      time += dt
+      const p = progress.current
+      const push = smooth(p, .03, .46)
+      const expand = smooth(p, .34, .74)
+      const damping = 1 - Math.exp(-6 * dt)
+      yaw += (.08 + Math.sin(time * .2) * .08 + pointer.current.x * .95 * (1 - push) + push * .76 - yaw) * damping
+      pitch += (-.05 + Math.sin(time * .24) * .075 + pointer.current.y * .63 * (1 - push) + expand * .38 - pitch) * damping
+      scene.draw(time, pitch, yaw, push, expand)
+      drawPlanets(ctx, time, p, expand)
+    }
+
+    function fit() {
+      const size = Math.max(1, Math.round(element.clientWidth * Math.min(devicePixelRatio, 2)))
+      element.width = element.height = overlay.width = overlay.height = size
+      ctx?.setTransform(size / 680, 0, 0, size / 680, 0, 0)
+      draw(performance.now())
+    }
+    function start() {
+      try {
+        scene = createSatellite(gl!, compact)
+        fit()
+        render.current = draw
+        onReady(true)
+      } catch (error) {
+        console.warn('Satellite rendering unavailable', error)
+        onReady(false)
+      }
+    }
+    function lost(event: Event) {
+      event.preventDefault()
+      render.current = null
+      scene = undefined
+      onReady(false)
+    }
+    start()
+    const observer = new ResizeObserver(fit)
+    observer.observe(element)
+    element.addEventListener('webglcontextlost', lost)
+    element.addEventListener('webglcontextrestored', start)
+    return () => {
+      observer.disconnect()
+      element.removeEventListener('webglcontextlost', lost)
+      element.removeEventListener('webglcontextrestored', start)
+      render.current = null
+      scene?.dispose()
+    }
+  }, [compact, onReady, pointer, progress])
+
   useEffect(() => {
     if (!active) return
     const interval = 1000 / (compact ? 28 : 40)
-    let frame = 0
-    let lastRender = performance.now() - interval
-
-    function schedule(now: number) {
-      const elapsed = now - lastRender
-      if (elapsed >= interval) {
-        lastRender = now - elapsed % interval
-        invalidate()
+    let frame = 0, last = 0
+    function tick(now: number) {
+      if (now - last >= interval) {
+        last = now - (now - last) % interval
+        render.current?.(now)
       }
-      frame = requestAnimationFrame(schedule)
+      frame = requestAnimationFrame(tick)
     }
-
-    frame = requestAnimationFrame(schedule)
+    frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [active, compact, invalidate])
-  return null
-}
+  }, [active, compact])
 
-export default function SatelliteScene(props: SceneProps) {
-  return (
-    <Canvas frameloop={props.active ? 'demand' : 'never'} dpr={[1, 2]}
-      camera={{ position: [0, 0, 10.4], fov: 36, near: .1, far: 40 }}
-      gl={{ alpha: true, antialias: !props.compact, powerPreference: props.compact ? 'low-power' : 'default' }}>
-      <FrameBudget active={props.active} compact={props.compact} />
-      <Satellite {...props} />
-    </Canvas>
-  )
+  return <><canvas ref={canvas} /><canvas ref={planets} /></>
 }
