@@ -75,7 +75,7 @@ export function Hero() {
   useEffect(() => {
     const element = stage.current
     if (!element) return
-    const io = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { rootMargin: '120px' })
+    const io = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { threshold: .02 })
     io.observe(element)
     return () => io.disconnect()
   }, [])

@@ -45,7 +45,9 @@ export function Atmosphere() {
       const parallax = reducedMotion ? 0 : scroll % (height * 4)
 
       ctx.clearRect(0, 0, width, height)
-      for (const star of stars.slice(0, compact ? 148 : stars.length)) {
+      const starCount = compact ? 148 : stars.length
+      for (let index = 0; index < starCount; index++) {
+        const star = stars[index]
         const sx = star.x * width + x * star.depth * 8
         const sy = (star.y * height - parallax * star.depth * .09 + height) % height + y * star.depth * 6
         const alpha = .12 + star.size * .4 + Math.sin(t * .9 + star.phase) * .09
@@ -108,7 +110,8 @@ export function Atmosphere() {
     }
 
     function tick(now: number) {
-      if (now - lastFrame >= 32) {
+      const interval = window.scrollY > height * 2 ? 85 : 42
+      if (now - lastFrame >= interval) {
         draw(now)
         lastFrame = now
       }

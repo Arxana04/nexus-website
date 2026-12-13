@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { RefObject } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import { Curve, Group, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, TubeGeometry, Vector3 } from 'three'
 
@@ -124,11 +124,35 @@ function Atom({ progress, pointer, compact, onReady }: SceneProps) {
   )
 }
 
+function FrameBudget({ active, compact }: Pick<SceneProps, 'active' | 'compact'>) {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    if (!active) return
+    const interval = 1000 / (compact ? 28 : 40)
+    let frame = 0
+    let lastRender = performance.now() - interval
+
+    function schedule(now: number) {
+      const elapsed = now - lastRender
+      if (elapsed >= interval) {
+        lastRender = now - elapsed % interval
+        invalidate()
+      }
+      frame = requestAnimationFrame(schedule)
+    }
+
+    frame = requestAnimationFrame(schedule)
+    return () => cancelAnimationFrame(frame)
+  }, [active, compact, invalidate])
+  return null
+}
+
 export default function AtomScene(props: SceneProps) {
   return (
-    <Canvas frameloop={props.active ? 'always' : 'never'} dpr={[1, props.compact ? 1.2 : 1.55]}
+    <Canvas frameloop={props.active ? 'demand' : 'never'} dpr={[1, props.compact ? 1.12 : 1.35]}
       camera={{ position: [0, 0, 10.4], fov: 36, near: .1, far: 40 }}
       gl={{ alpha: true, antialias: !props.compact, powerPreference: props.compact ? 'low-power' : 'default' }}>
+      <FrameBudget active={props.active} compact={props.compact} />
       <Atom {...props} />
     </Canvas>
   )
